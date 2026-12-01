@@ -129,9 +129,13 @@ def verify(
             ``'pyarrow'`` (or ``'a'``), or ``'original'`` (or ``'o'``).
         md_path: Path to metadata for ``indata``, if any.
         **kwargs: Additional keyword arguments passed to ``verify_df``.
+            These include ``dense``: if ``True``, the string form of
+            the result (e.g. from ``print``) is compact, with no blank
+            lines between fields and summary pairs on one line.
+            Default is ``False``.
 
     Returns:
-        PandasVerification: Verification results.
+        DFVerification: Verification results.
     """
     kind = source_kind(indata)
     engine, backend = get_engine_and_backend(engine, backend)
@@ -176,9 +180,13 @@ def detect(
         backend: Pandas backend: ``'numpy_nullable'`` (or ``'n'``),
             ``'pyarrow'`` (or ``'a'``), or ``'original'`` (or ``'o'``).
         **kwargs: Additional keyword arguments passed to ``detect_df``.
+            These include ``dense``: if ``True``, the string form of
+            the result (e.g. from ``print``) is compact, with no blank
+            lines between fields and summary pairs on one line.
+            Default is ``False``.
 
     Returns:
-        PandasDetection: Detection results.
+        DFDetection: Detection results.
     """
     kind = source_kind(indata)
     engine, backend = get_engine_and_backend(engine, backend)

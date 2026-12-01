@@ -876,6 +876,10 @@ def verify_df(
             ``'pyarrow'`` (or ``'a'``), or ``'original'`` (or ``'o'``).
         config: Optional configuration object or path.
         **kwargs: Additional keyword arguments passed to the verifier.
+            These include ``dense``: if ``True``, the string form of
+            the result (e.g. from ``print``) is compact, with no blank
+            lines between fields and summary pairs on one line.
+            Default is ``False``.
 
     Returns:
         DFVerification: Verification results, with ``passes`` and
@@ -1006,6 +1010,10 @@ def detect_df(
         backend: Pandas backend: ``'numpy_nullable'`` (or ``'n'``),
             ``'pyarrow'`` (or ``'a'``), or ``'original'`` (or ``'o'``).
         **kwargs: Additional keyword arguments passed to the verifier.
+            These include ``dense``: if ``True``, the string form of
+            the result (e.g. from ``print``) is compact, with no blank
+            lines between fields and summary pairs on one line.
+            Default is ``False``.
 
     Returns:
         DFDetection: Detection results. Use ``detected()`` to get
