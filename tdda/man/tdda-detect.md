@@ -10,7 +10,6 @@
             [-epsilon EPSILON] [-o REPORT_PATH] [-a] [-f]
             [-t {strict,loose}] [--write-all-records]
             [--per-constraint] [--no-per-constraint]
-            [--no-original-fields] [--original-fields]
             [--no-output-fields] [--output-fields [OUTPUT_FIELDS ...]]
             [-r [REPORT ...]] [--interleave] [--no-interleave]
             [--index] [--int] [--key [KEY ...]] [--dense]
@@ -88,8 +87,6 @@ the same functions as `tdda verify`.
 `--per-constraint`      Write one flag column per failing constraint in  
                         addition to n_failures. Set by default.  
 `--no-per-constraint`   Do not write out any per-constraint flag columns  
-`--no-original-fields`  Do not write out original fields columns  
-`--original-fields`     Write out original fields columns (default)  
 `--no-output-fields`    Do not write out any original fields in the output. By  
                         default, all original columns will be included.  
 `--output-fields` [*OUTPUT_FIELDS* ...]  

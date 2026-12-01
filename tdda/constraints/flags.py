@@ -248,16 +248,6 @@ def detect_parser(usage=''):
         help='Do not write out any per-constraint flag columns',
     )
     parser.add_argument(
-        '--no-original-fields',
-        action='store_true',
-        help='Do not write out original fields columns',
-    )
-    parser.add_argument(
-        '--original-fields',
-        action='store_true',
-        help='Write out original fields columns (default)',
-    )
-    parser.add_argument(
         '--no-output-fields',
         action='store_true',
         help='Do not write out any original fields in the '
