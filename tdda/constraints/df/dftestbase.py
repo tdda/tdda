@@ -167,6 +167,19 @@ class DFVerifyBase(DFTestBase):
         backend = 'original' | None   (None means use engine default)
     """
 
+    def assertVerificationFrameCorrect(self, v, ref_stem):
+        # to_dataframe() follows the input engine: Polars input gives
+        # a Polars DataFrame (checked as CSV, since Polars' printed
+        # form truncates), Pandas input gives Pandas.
+        vdf = v.to_dataframe()
+        if self.engine == 'polars':
+            self.assertStringCorrect(
+                vdf.sort('field').write_csv(), f'{ref_stem}_polars.csv'
+            )
+        else:
+            vdf.sort_values('field', inplace=True)
+            self.assertStringCorrect(vdf.to_string(), f'{ref_stem}.df')
+
     def testElements92(self):
         csv_path = os.path.join(TESTDATADIR, 'elements92.csv')
         df = load_df(csv_path, engine=self.engine)
@@ -201,9 +214,7 @@ class DFVerifyBase(DFTestBase):
         v = verify(df, constraints_path, report='fields')
         self.assertEqual(v.passes, 57)
         self.assertEqual(v.failures, 15)
-        vdf = v.to_dataframe()
-        vdf.sort_values('field', inplace=True)
-        self.assertStringCorrect(vdf.to_string(), 'elements118.df')
+        self.assertVerificationFrameCorrect(v, 'elements118')
 
     def testElements118Parquet(self):
         path = os.path.join(TESTDATADIR, 'elements118.parquet')
@@ -212,9 +223,7 @@ class DFVerifyBase(DFTestBase):
         v = verify(df, constraints_path, report='fields')
         self.assertEqual(v.passes, 57)
         self.assertEqual(v.failures, 15)
-        vdf = v.to_dataframe()
-        vdf.sort_values('field', inplace=True)
-        self.assertStringCorrect(vdf.to_string(), 'elements118.df')
+        self.assertVerificationFrameCorrect(v, 'elements118')
 
     def testElements118rexCSV(self):
         csv_path = os.path.join(TESTDATADIR, 'elements118.csv')
@@ -223,9 +232,7 @@ class DFVerifyBase(DFTestBase):
         v = verify(df, constraints_path, report='fields')
         self.assertEqual(v.passes, 61)
         self.assertEqual(v.failures, 17)
-        vdf = v.to_dataframe()
-        vdf.sort_values('field', inplace=True)
-        self.assertStringCorrect(vdf.to_string(), 'elements118rex.df')
+        self.assertVerificationFrameCorrect(v, 'elements118rex')
 
     def testElements118rexParquet(self):
         path = os.path.join(TESTDATADIR, 'elements118.parquet')
@@ -234,9 +241,39 @@ class DFVerifyBase(DFTestBase):
         v = verify(df, constraints_path, report='fields')
         self.assertEqual(v.passes, 61)
         self.assertEqual(v.failures, 17)
-        vdf = v.to_dataframe()
-        vdf.sort_values('field', inplace=True)
-        self.assertStringCorrect(vdf.to_string(), 'elements118rex.df')
+        self.assertVerificationFrameCorrect(v, 'elements118rex')
+
+    def testVerifyOutdata(self):
+        # The key test is that verify(..., outdata=path) writes the
+        # results in the format given by the extension. The written
+        # files are checked against the in-memory result (to_frame()
+        # itself is reference-tested in the testElements118* tests).
+        csv_path = os.path.join(TESTDATADIR, 'elements118.csv')
+        df = load_df(csv_path, engine=self.engine)
+        constraints_path = os.path.join(TESTDATADIR, 'elements92.tdda')
+        stem = os.path.join(self.tmp_dir, f'e118_verify_{self.engine}')
+        for ext in ('txt', 'csv', 'parquet'):
+            outpath = f'{stem}.{ext}'
+            v = verify(df, constraints_path, outdata=outpath, verbose=False)
+            self.assertEqual(v.failures, 15)
+            if ext == 'txt':
+                with open(outpath, encoding='utf-8') as f:
+                    written = f.read()
+                self.assertEqual(written, v.to_string(colour=False) + '\n')
+            else:
+                self.assertDataFramesEquivalent(
+                    load_df(outpath, engine=self.engine),
+                    v.to_frame(),
+                    type_matching='loose',
+                )
+
+    def testVerifyOutdataBadExtension(self):
+        csv_path = os.path.join(TESTDATADIR, 'elements92.csv')
+        df = load_df(csv_path, engine=self.engine)
+        constraints_path = os.path.join(TESTDATADIR, 'elements92.tdda')
+        outpath = os.path.join(self.tmp_dir, 'e92_verify.json')
+        with self.assertRaises(ValueError):
+            verify(df, constraints_path, outdata=outpath, verbose=False)
 
     def testVerifySignWithWrongType(self):
         df = self._make_df(

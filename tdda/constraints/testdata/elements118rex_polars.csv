@@ -1,0 +1,17 @@
+field,failures,passes,type,min,min_length,max,max_length,sign,max_nulls,no_duplicates,allowed_values,rex
+AtomicWeight,2,3,true,true,,false,,true,false,,,
+BoilingPointC,1,3,true,true,,true,,,false,,,
+BoilingPointF,1,3,true,true,,true,,,false,,,
+ChemicalSeries,0,6,true,,true,,true,,true,,true,true
+Colour,0,4,true,,true,,true,,,,,true
+Density,2,3,true,true,,false,,true,false,,,
+Description,0,4,true,,true,,true,,,,,true
+Etymology,3,2,true,,true,,false,,false,,,false
+Group,0,4,true,true,,true,,true,,,,
+MeltingPointC,1,3,true,true,,true,,,false,,,
+MeltingPointKelvin,1,4,true,true,,true,,true,false,,,
+Name,1,5,true,,true,,false,,true,true,,true
+Period,0,5,true,true,,true,,true,true,,,
+RelativeAtomicMass,2,3,true,true,,false,,true,false,,,
+Symbol,2,4,true,,true,,false,,true,true,,false
+Z,1,5,true,true,,false,,true,true,true,,

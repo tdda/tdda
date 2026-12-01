@@ -640,40 +640,82 @@ class DFConstraintVerifier(
 
 
 class DFVerification(Verification):
-    """Verification result for a Pandas DataFrame.
+    """Verification result for a Pandas or Polars DataFrame.
 
     Extends ``Verification`` with ``to_frame()`` to convert the
-    verification result to a Pandas DataFrame, with columns:
+    verification result to a DataFrame, with columns:
 
     - ``field``: field (column) name.
     - ``failures``: number of failing constraints for the field.
     - ``passes``: number of passing constraints for the field.
     - One boolean column per constraint type, with values ``True``
       (constraint satisfied), ``False`` (constraint failed), or
-      ``np.nan`` (no constraint of this kind).
+      missing (no constraint of this kind): ``np.nan`` for Pandas,
+      null for Polars.
+
+    Attributes:
+        engine: ``'pandas'`` or ``'polars'``: the kind of DataFrame
+            that was verified, which is the kind ``to_frame()``
+            returns by default.
 
     Returned by ``verify_df``.
     """
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, engine=None, **kwargs):
         Verification.__init__(self, *args, **kwargs)
+        self.engine = engine
 
-    def to_frame(self):
+    def to_frame(self, engine=None):
+        """Converts object to a DataFrame.
+
+        Args:
+            engine (str): ``'pandas'`` or ``'polars'``. Defaults to
+                the kind of DataFrame that was verified.
+
+        Returns:
+            A Pandas or Polars DataFrame.
         """
-        Converts object to a Pandas DataFrame.
+        return self.verification_to_dataframe(
+            self, engine=engine or self.engine
+        )
+
+    def write(self, path):
+        """Write the verification results to a file.
+
+        The format is determined by the extension of ``path``:
+
+        - ``.txt``: the text report, as from ``to_string()``
+          (without colour).
+        - ``.csv`` or ``.parquet``: the DataFrame from ``to_frame()``.
+
+        Args:
+            path (str): Output path.
+
+        Raises:
+            ValueError: if the extension is not one of those above.
         """
-        return self.verification_to_dataframe(self)
+        ext = os.path.splitext(path)[1].lower()
+        if ext == '.txt':
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write(self.to_string(colour=False) + '\n')
+        elif ext in ('.csv', '.parquet'):
+            save_df(self.to_frame(), path)
+        else:
+            raise ValueError(
+                f'Unsupported verification output format "{ext}" for'
+                f' {path}: use .txt, .csv or .parquet.'
+            )
 
     @staticmethod
-    def verification_to_dataframe(ver):
+    def verification_to_dataframe(ver, engine=None):
+        polars = engine == 'polars'
+        missing = None if polars else np.nan
         fields = ver.fields
-        df = pd.DataFrame(
-            OrderedDict(
-                (
-                    ('field', list(fields.keys())),
-                    ('failures', [v.failures for k, v in fields.items()]),
-                    ('passes', [v.passes for k, v in fields.items()]),
-                )
+        cols = OrderedDict(
+            (
+                ('field', list(fields.keys())),
+                ('failures', [v.failures for k, v in fields.items()]),
+                ('passes', [v.passes for k, v in fields.items()]),
             )
         )
         kinds_used = set([])
@@ -682,8 +724,8 @@ class DFVerification(Verification):
         base_kinds = [k for k in STANDARD_FIELD_CONSTRAINTS if k in kinds_used]
         other_kinds = [k for k in kinds_used if not k in base_kinds]
         for kind in base_kinds + other_kinds:
-            df[kind] = [fields[field].get(kind, np.nan) for field in fields]
-        return df
+            cols[kind] = [fields[field].get(kind, missing) for field in fields]
+        return pl.DataFrame(cols) if polars else pd.DataFrame(cols)
 
     to_dataframe = to_frame
 
@@ -916,6 +958,7 @@ def verify_df(
         VerificationClass=DFVerification,
         report=report,
         n_source_records=n_records,
+        engine='polars' if is_polars_df(df) else 'pandas',
         **kwargs,
     )
 
@@ -1050,7 +1093,7 @@ def detect_df(
         int_bools=int_bools,
         report=report,
         n_source_records=n_records,
-        **kwargs,
+        **dict(kwargs, engine='polars' if is_polars_df(df) else 'pandas'),
     )
 
 
@@ -1123,7 +1166,9 @@ def discover_df(
     Args:
         df: Any Pandas DataFrame.
         constraints_path: Path to write the discovered constraints to.
-            If ``None``, constraints are not written to file.
+            If ``'-'``, constraints are written to stdout. If
+            ``None``, constraints are not written to a file, but are
+            written to stdout as JSON if ``verbose`` is true.
         inc_rex: If ``True``, include discovery of regular expressions
             for string fields using rexpy. Default is ``False``.
         df_path: The path from which the DataFrame was loaded, if any.
@@ -1143,6 +1188,9 @@ def discover_df(
             generated. Default is ``True``.
         required_fields: If ``False``, no ``required_fields`` entry is
             generated. Default is ``True``.
+        verbose: If true, and ``constraints_path`` is ``None``,
+            constraints are written to stdout as JSON. Default is
+            ``None`` (not written).
 
     Returns:
         DatasetConstraints: Discovered constraints, or ``None`` if no

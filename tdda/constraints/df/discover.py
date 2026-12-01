@@ -55,8 +55,10 @@ def discover_df_from_file(
     Args:
         df_path: Path to a file to discover from (CSV or parquet).
             Use ``'-'`` to read from stdin.
-        constraints_path: Path to write the constraints to. ``None``
-            means do not write; ``'-'`` sends to stdout.
+        constraints_path: Path to write the constraints to. ``'-'``
+            sends them to stdout. ``None`` means do not write to a
+            file, but they are still sent to stdout as JSON if
+            ``verbose`` is ``True`` (the default).
         report_path: Path for reports (extension ignored). Writes report
             variants of this path; falls back to ``constraints_path``.
         report_formats: List of report formats to write. Options:
