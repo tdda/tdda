@@ -419,6 +419,9 @@ class DFConstraintDetector(BaseConstraintDetector):
             - out_df.sum(axis=1).astype(float)
             - out_df.isnull().sum(axis=1).astype(float)
         )
+        # All indicators for all records, for statistics, before the
+        # output is cut down to what was requested
+        indicators = out_df.copy()
         out_df[nfailname] = fails.astype(int)  # failing record indicator
         n_failing_records = (fails > 0).astype(int).sum()
         n_passing_records = self.df.shape[0] - n_failing_records
@@ -496,7 +499,13 @@ class DFConstraintDetector(BaseConstraintDetector):
 
         if not write_all_records:
             out_df = out_df[out_df[nfailname] > 0]
-        return Detection(out_df, n_passing_records, n_failing_records)
+        return Detection(
+            out_df,
+            n_passing_records,
+            n_failing_records,
+            indicators=indicators,
+            source=self.df,
+        )
 
     def _write_detected_records_polars(
         self,
@@ -544,6 +553,9 @@ class DFConstraintDetector(BaseConstraintDetector):
             )
         ).to_series()
         fails = pl.Series([float(nf)] * len(out_df)) - true_sum - null_sum
+        # All indicators for all records, for statistics, before the
+        # output is cut down to what was requested
+        indicators = out_df
         out_df = out_df.with_columns(
             fails.cast(pl.Int64).alias(nfailname)
         )
@@ -594,7 +606,13 @@ class DFConstraintDetector(BaseConstraintDetector):
 
         if not write_all_records:
             out_df = out_df.filter(pl.col(nfailname) > 0)
-        return Detection(out_df, n_passing_records, n_failing_records)
+        return Detection(
+            out_df,
+            n_passing_records,
+            n_failing_records,
+            indicators=indicators,
+            source=self.df,
+        )
 
     def interleave(self, df, orig_fields, nfailname):
         df_cols = col_names(df)
@@ -731,30 +749,48 @@ class DFVerification(Verification):
 
     def get_failure_values(self, field, constraint, key_fields, max_vals=None):
         indicator_field = self.indicator_field_name(field, constraint)
-        df_obj = self.detection.obj
-        df_cols = col_names(df_obj)
-        exists = indicator_field in df_cols and field in df_cols
-        if exists:
-            if is_polars_df(df_obj):
-                df = df_obj.filter(
-                    pl.col(indicator_field) == self.bad_val
-                )
+        ind = self.detection.indicators
+        src = self.detection.source
+        if ind is not None and src is not None:
+            # Failing rows from the full indicators, values from the
+            # data checked, so output options make no difference.
+            if not (
+                indicator_field in col_names(ind) and field in col_names(src)
+            ):
+                return None
+            failing = ind[indicator_field] == self.bad_val
+            if is_polars_df(src):
+                df = src.filter(failing)
             else:
-                df = df_obj.query(
-                    f'{indicator_field} == {self.bad_val}'
-                )
-            if max_vals and df.shape[0] > max_vals:
-                df = df.head(max_vals)
-            return zip(
-                *(df[k].to_list() for k in key_fields), df[field].to_list()
-            )
+                df = src[failing.values]
         else:
-            return None
+            df_obj = self.detection.obj
+            df_cols = col_names(df_obj)
+            if not (indicator_field in df_cols and field in df_cols):
+                return None
+            if is_polars_df(df_obj):
+                df = df_obj.filter(pl.col(indicator_field) == self.bad_val)
+            else:
+                df = df_obj.query(f'{indicator_field} == {self.bad_val}')
+        if max_vals and df.shape[0] > max_vals:
+            df = df.head(max_vals)
+        return zip(
+            *(df[k].to_list() for k in key_fields), df[field].to_list()
+        )
+
+    @property
+    def indicators(self):
+        """All per-constraint indicator columns for all records, if
+        available, so that statistics do not depend on which columns
+        were requested in the detection output; otherwise, the
+        detection output itself."""
+        ind = self.detection.indicators
+        return self.detection.obj if ind is None else ind
 
     def get_constraint_stats(self, field, constraint):
         ok_field = self.indicator_field_name(field, constraint)
         # TODO: support bad as well
-        df = self.detection.obj
+        df = self.indicators
         n_records = int(
             self.detection.n_passing_records + self.detection.n_failing_records
         )
@@ -775,7 +811,7 @@ class DFVerification(Verification):
 
         Used to calculate number of failing (constrained) values.
         """
-        df = self.detection.obj
+        df = self.indicators
         indicators = list(
             {
                 self.indicator_field_name(field, constraint)

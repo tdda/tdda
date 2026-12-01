@@ -1481,17 +1481,36 @@ class Detection(object):
     Object to represent the result of running detect.
     """
 
-    def __init__(self, obj, n_passing_records, n_failing_records):
+    def __init__(
+        self,
+        obj,
+        n_passing_records,
+        n_failing_records,
+        indicators=None,
+        source=None,
+    ):
         """
         Args:
             obj: Object containing information about the detection,
-                of a type specific to the data source.
+                of a type specific to the data source. For DataFrames,
+                this is the detection output, with whatever columns and
+                records were requested.
             n_passing_records: Number of passing records.
             n_failing_records: Number of failing records.
+            indicators: For DataFrames, all the per-constraint
+                indicator (``_ok``) columns for all records, regardless
+                of what was requested for the output, so that statistics
+                do not depend on output options. ``None`` if not
+                available.
+            source: For DataFrames, the data that was checked (aligned
+                with ``indicators``), from which failing values are
+                reported. ``None`` if not available.
         """
         self.obj = obj
         self.n_passing_records = n_passing_records
         self.n_failing_records = n_failing_records
+        self.indicators = indicators
+        self.source = source
 
     @property
     def n_source_records(self):
@@ -1643,16 +1662,6 @@ def verify(
 
     if detect:
         if detected_records_writer and results.failures > 0:
-            if results.per_constraint:
-                failing_fields = [
-                    field
-                    for field, result in results.fields.items()
-                    if any(v != True for v in result.values())
-                ]
-                missing_failing_fields = set(results.output_fields) - set(
-                    failing_fields
-                )
-                results.output_fields.extend(missing_failing_fields)
             results.detection = detected_records_writer(**kwargs)
             if not hasattr(results, 'is_db'):
                 results.write_detection_reports()

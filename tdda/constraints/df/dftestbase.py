@@ -644,6 +644,62 @@ class DFDetectBase(DFTestBase, ParquetFileChecker):
         else:
             self.assertTextFileCorrect(detectfile, detect_name)
 
+    # The next three tests check that detection statistics and reports
+    # do not depend on which columns are requested in the detection
+    # output (per_constraint, output_fields). small7x5bad.parquet has
+    # 3 failing values against small7x5.tdda.
+
+    def _detect_small7x5bad(self, name, **kwargs):
+        df = load_df(
+            os.path.join(TESTDATADIR, 'small7x5bad.parquet'),
+            engine=self.engine,
+        )
+        outpath = os.path.join(
+            self.tmp_dir, f'small7x5bad-{name}-{self.engine}.parquet'
+        )
+        v = detect(
+            df,
+            os.path.join(TESTDATADIR, 'small7x5.tdda'),
+            outpath,
+            report_formats=['txt'],
+            verbose=False,
+            **kwargs,
+        )
+        with open(swap_ext(outpath, '.txt'), encoding='utf-8') as f:
+            report = f.read()
+        return v, report
+
+    def testDetectFailingValuesDefaults(self):
+        # Key test: "Failing Values" is right with default options
+        # (it used to be 0 unless per_constraint=True).
+        full, _ = self._detect_small7x5bad(
+            'full', per_constraint=True, output_fields=[]
+        )
+        dflt, _ = self._detect_small7x5bad('default')
+        self.assertEqual(full.summary_stats['values'].failures, 3)
+        self.assertEqual(dflt.summary_stats['values'].failures, 3)
+
+    def testDetectReportDefaults(self):
+        # Key test: the detection report has the same content whatever
+        # output columns are requested (with default options it used
+        # to list no failures at all).
+        _, full_report = self._detect_small7x5bad(
+            'full', per_constraint=True, output_fields=[]
+        )
+        _, dflt_report = self._detect_small7x5bad('default')
+        self.assertIn('Field: id', full_report)
+        self.assertEqual(dflt_report, full_report)
+
+    def testDetectPerConstraintOnly(self):
+        # Key test: per_constraint=True without output_fields works
+        # (it used to crash) and gives the same statistics.
+        v, report = self._detect_small7x5bad('perc', per_constraint=True)
+        self.assertEqual(v.summary_stats['values'].failures, 3)
+        _, full_report = self._detect_small7x5bad(
+            'full', per_constraint=True, output_fields=[]
+        )
+        self.assertEqual(report, full_report)
+
     def testDetectWithWrongTypes(self):
         df = self._make_df(
             {'a': [1, 2, 3], 'b': ['one', 'two', 'three']}
