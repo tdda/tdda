@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from tdda.constraints.pd.constraints import verify_df
+from tdda.constraints import verify_df
 
 # parse_dates ensures date fields are read correctly.
 # tdda.serial.csv_to_pandas handles this automatically:

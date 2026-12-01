@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from tdda.constraints.pd.constraints import discover_df
+from tdda.constraints import discover_df
 
 # parse_dates ensures date fields are typed as 'date' in the constraints.
 # tdda.serial.csv_to_pandas handles this automatically:

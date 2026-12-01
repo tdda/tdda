@@ -13,7 +13,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from tdda.constraints.pd.constraints import verify_df
+from tdda.constraints import verify_df
 
 THIS_DIR = os.path.split(os.path.abspath(__file__))[0]
 TDDA_FILE = os.path.join(THIS_DIR, 'example_constraints.tdda')

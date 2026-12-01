@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import numpy as np
 
-from tdda.constraints.pd.constraints import verify_df
+from tdda.constraints import verify_df
 
 df = pd.DataFrame({'a': [2, 4], 'b': ['one', np.nan]})
 v = verify_df(df, 'example_constraints.tdda')

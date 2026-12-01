@@ -15,7 +15,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from tdda.constraints.pd.constraints import discover_df
+from tdda.constraints import discover_df
 
 OUTDIR = '.'
 OUTPATH = os.path.join(OUTDIR, 'example_constraints.tdda')

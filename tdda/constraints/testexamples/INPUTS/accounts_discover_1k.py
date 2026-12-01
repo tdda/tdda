@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from tdda.constraints.pd.constraints import discover_df
+from tdda.constraints import discover_df
 
 df = pd.read_csv('testdata/accounts1k.csv')
 constraints = discover_df(df)

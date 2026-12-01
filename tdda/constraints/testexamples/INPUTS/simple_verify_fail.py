@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-from tdda.constraints.pd.constraints import verify_df
+from tdda.constraints import verify_df
 
 df = pd.DataFrame({'a': [0, 1, 2, 10, np.nan],
                    'b': ['one', 'one', 'two', 'three', np.nan]})

@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from tdda.constraints.pd.constraints import verify_df
+from tdda.constraints import verify_df
 
 df = pd.read_parquet('testdata/elements118.parquet')
 verification = verify_df(df, 'testdata/elements92.tdda')

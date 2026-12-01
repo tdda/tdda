@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from tdda.constraints.pd.constraints import detect_df
+from tdda.constraints import detect_df
 
 df = pd.read_csv('testdata/elements118.csv')
 print(detect_df(df, 'elements92.tdda', outpath='elements118_detect.csv',
