@@ -67,8 +67,8 @@ class PolarsComparison(BaseComparison):
                 ltype = str(df[c].dtype)
                 rtype = str(ref_df[c].dtype)
                 if ltype == rtype == 'String':
-                    df[c] = df[c].fill_null('')
-                    ref_df[c] = ref_df[c].fill_null('')
+                    df = df.with_columns(pl.col(c).fill_null(''))
+                    ref_df = ref_df.with_columns(pl.col(c).fill_null(''))
 
         if df.equals(ref_df):  # the check
             return 0
