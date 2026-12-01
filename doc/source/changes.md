@@ -4,10 +4,17 @@
 
 ## This Version
 
-* **3.3.01** the `.to_frame` / `.to_dataframe` methods on Verifications
-  and detections now default to producing Polars DataFrames if a Polars
-  DataDrame is passed in for verification or detection. Previously,
-  the DataFrame was always Pandas.
+* **3.3.01**
+
+ - The `.to_frame` / `.to_dataframe` methods on Verifications
+   and detections now default to producing Polars DataFrames if a Polars
+   DataDrame is passed in for verification or detection. Previously,
+   the DataFrame was always Pandas.
+ - `fuzzy_nulls` implemented for Polars dataframes (allowing empty
+   strings and nulls to be treated as equivalent).
+ - Allow `verify` and `detect` calls to accept `Constraints` objects
+   as well as paths to files and dictionaries. They calls were always
+   supposed to do this, and indeed the docstrings said they did.
 
 * **3.3** TODO
 
