@@ -6,5 +6,5 @@ from tdda.constraints.pd.constraints import detect_df
 
 df = pd.read_csv('testdata/accounts25k.csv')
 print(detect_df(df, 'accounts1k.tdda', outpath='accounts25k_detect.csv',
-                per_constraint=True, output_fields=[]))
+                per_constraint=True))
 

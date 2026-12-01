@@ -90,7 +90,8 @@ the same functions as `tdda verify`.
 `--no-output-fields`    Do not write out any original fields in the output. By  
                         default, all original columns will be included.  
 `--output-fields` [*OUTPUT_FIELDS* ...]  
-                        Specify original columns to write out.  
+                        Specify original columns to write out (all of  
+                        them if none are listed).  
 `--interleave`          Interleave ok columns with original fields.  
 `--no-interleave`       Do not interleave ok columns with original fields.  
 `--index`               Include a row-number index in the output file when  

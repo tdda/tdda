@@ -404,11 +404,10 @@ class DFConstraintDetector(BaseConstraintDetector):
         output_is_typed = outpath and file_format(outpath) == 'parquet'
 
         out_df = self.out_df
-        add_index = index or output_fields is None
-        if output_fields is None:
-            output_fields = []
-        elif len(output_fields) == 0:
-            output_fields = list(self.df)
+        output_fields = resolve_output_fields(
+            output_fields, per_constraint, list(self.df)
+        )
+        add_index = index or not output_fields
 
         nfailname = (
             'n_failures' if 'n_failures' not in self.df else 'n_tdda_failures'
@@ -531,11 +530,10 @@ class DFConstraintDetector(BaseConstraintDetector):
             for k, v in self.out_cols.items()
         }
         out_df = pl.DataFrame(broadcast_cols)
-        add_index = index or output_fields is None
-        if output_fields is None:
-            output_fields = []
-        elif len(output_fields) == 0:
-            output_fields = list(self.df.columns)
+        output_fields = resolve_output_fields(
+            output_fields, per_constraint, list(self.df.columns)
+        )
+        add_index = index or not output_fields
 
         nfailname = (
             'n_failures'
@@ -1054,23 +1052,30 @@ def detect_df(
             are written; use ``write_all_records`` to include passing
             records too.
 
-            By default, the output columns are a boolean ``ok`` field
-            for each constraint on each field, and an ``n_failures``
-            field containing the total number of constraints that failed
-            for each row. This can be overridden with the
-            ``per_constraint``, ``output_fields``, and ``index``
-            parameters.
+            The output always has an ``n_failures`` field, giving the
+            number of constraints that failed for each row. By default
+            (``per_constraint=False``), it has only that and a row
+            index. Use ``per_constraint=True`` to add an indicator
+            column for each failing constraint (and, by default, all
+            the original fields). See ``per_constraint``,
+            ``output_fields`` and ``index``.
         write_all_records: If ``True``, include passing records in the
             detection output. Default is ``False``.
         per_constraint: If ``True``, write one indicator column per
             failing constraint in addition to ``n_failures``. Default
             is ``False``.
-        output_fields: List of original columns to include in the
-            detection output. Pass an empty list to include all original
-            columns. Default is ``None``.
+        output_fields: Which original fields to include in the
+            detection output:
+
+            - ``None`` (the default): all of them if ``per_constraint``
+              is ``True``, otherwise none.
+            - ``True``, ``'*'`` or ``['*']``: all of them.
+            - ``False`` or ``[]``: none.
+            - a list of field names: those fields.
+
         index: If ``True``, include a row-number index (from 0) in the
-            detection output. Automatically enabled if no
-            ``output_fields`` are specified. Default is ``False``.
+            detection output. Automatically enabled if no original
+            fields are included. Default is ``False``.
         in_place: If ``True``, add detection indicator columns directly
             to the input DataFrame. If ``outpath`` is also set, failing
             records are also written to file. Default is ``False``.
@@ -1398,6 +1403,36 @@ def repair_field_types(df, constraints):
                 df[c] = ser.astype(bool)
         except Exception as e:
             print('%s: %s' % (e.__class__.__name__, str(e)))
+
+
+def resolve_output_fields(output_fields, per_constraint, columns):
+    """Turn an ``output_fields`` specification into a list of names.
+
+    Args:
+        output_fields: Which original fields to include in the
+            detection output:
+
+            - ``None``: all fields if ``per_constraint`` is true,
+              otherwise none.
+            - ``True``, ``'*'`` or ``['*']``: all fields.
+            - ``False`` or ``[]``: none.
+            - a list of field names: those fields.
+
+        per_constraint (bool): Whether per-constraint indicator
+            columns are being written.
+        columns (list): The names of all the original fields.
+
+    Returns:
+        list: Names of the original fields to include.
+    """
+    if output_fields is None:
+        output_fields = bool(per_constraint)
+    if output_fields is True or output_fields in ('*', ['*']):
+        return list(columns)
+    elif output_fields is False:
+        return []
+    else:
+        return list(output_fields)
 
 
 def unique_column_name(df, name):

@@ -257,7 +257,8 @@ def detect_parser(usage=''):
     parser.add_argument(
         '--output-fields',
         nargs='*',
-        help='Specify original columns to write out.',
+        help='Specify original columns to write out '
+        '(all of them if none are listed).',
     )
     parser.add_argument(
         '-r', '--report', nargs='*', help='Report formats to write.'
@@ -386,9 +387,12 @@ def detect_flags(parser, args, params):
         params['int_bools'] = True
 
     if flags.output_fields is not None:
-        params['output_fields'] = flags.output_fields
-    elif not flags.no_output_fields:
-        params['output_fields'] = []
+        # A bare --output-fields (no names) means all fields
+        params['output_fields'] = flags.output_fields or True
+    elif flags.no_output_fields:
+        params['output_fields'] = False
+    else:
+        params['output_fields'] = True
 
     if flags.report_path:
         params['report_path'] = flags.report_path

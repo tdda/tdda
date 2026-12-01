@@ -10,5 +10,5 @@ from tdda.constraints.pd.constraints import detect_df
 #   df = csv_to_pandas('accounts25k.csv')
 df = pd.read_csv('accounts25k.csv', parse_dates=['open_date', 'close_date'])
 print(detect_df(df, 'accounts1k.tdda', outpath='accounts25k_detect.csv',
-                per_constraint=True, output_fields=[]))
+                per_constraint=True))
 

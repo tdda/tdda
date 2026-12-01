@@ -195,11 +195,13 @@ def detect(
         engine: DataFrame engine: ``'pandas'`` or ``'polars'``.
         backend: Pandas backend: ``'numpy_nullable'`` (or ``'n'``),
             ``'pyarrow'`` (or ``'a'``), or ``'original'`` (or ``'o'``).
-        **kwargs: Additional keyword arguments passed to ``detect_df``.
-            These include ``dense``: if ``True``, the string form of
-            the result (e.g. from ``print``) is compact, with no blank
-            lines between fields and summary pairs on one line.
-            Default is ``False``.
+        **kwargs: Additional keyword arguments passed to ``detect_df``,
+            such as ``per_constraint`` and ``output_fields``, which
+            control the columns in the detection output (see
+            ``detect_df``). These also include ``dense``: if
+            ``True``, the string form of the result (e.g. from
+            ``print``) is compact, with no blank lines between fields
+            and summary pairs on one line. Default is ``False``.
 
     Returns:
         DFDetection: Detection results.

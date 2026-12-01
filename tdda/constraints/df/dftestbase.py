@@ -673,7 +673,7 @@ class DFDetectBase(DFTestBase, ParquetFileChecker):
         # Key test: "Failing Values" is right with default options
         # (it used to be 0 unless per_constraint=True).
         full, _ = self._detect_small7x5bad(
-            'full', per_constraint=True, output_fields=[]
+            'full', per_constraint=True, output_fields=True
         )
         dflt, _ = self._detect_small7x5bad('default')
         self.assertEqual(full.summary_stats['values'].failures, 3)
@@ -684,7 +684,7 @@ class DFDetectBase(DFTestBase, ParquetFileChecker):
         # output columns are requested (with default options it used
         # to list no failures at all).
         _, full_report = self._detect_small7x5bad(
-            'full', per_constraint=True, output_fields=[]
+            'full', per_constraint=True, output_fields=True
         )
         _, dflt_report = self._detect_small7x5bad('default')
         self.assertIn('Field: id', full_report)
@@ -696,9 +696,39 @@ class DFDetectBase(DFTestBase, ParquetFileChecker):
         v, report = self._detect_small7x5bad('perc', per_constraint=True)
         self.assertEqual(v.summary_stats['values'].failures, 3)
         _, full_report = self._detect_small7x5bad(
-            'full', per_constraint=True, output_fields=[]
+            'full', per_constraint=True, output_fields=True
         )
         self.assertEqual(report, full_report)
+
+    def testDetectOutputFields(self):
+        # Key test: which original fields the output_fields values
+        # put in the detection output.
+        df = load_df(
+            os.path.join(TESTDATADIR, 'small7x5bad.parquet'),
+            engine=self.engine,
+        )
+        fields = list(df.columns)
+        constraints_path = os.path.join(TESTDATADIR, 'small7x5.tdda')
+
+        def output_original_fields(**kwargs):
+            d = detect(df, constraints_path, verbose=False, **kwargs)
+            return [c for c in d.detected().columns if c in fields]
+
+        for spec in (True, '*', ['*']):
+            self.assertEqual(output_original_fields(output_fields=spec),
+                             fields)
+        self.assertEqual(output_original_fields(per_constraint=True), fields)
+        self.assertEqual(output_original_fields(), [])
+        for spec in (False, []):
+            self.assertEqual(
+                output_original_fields(per_constraint=True,
+                                       output_fields=spec),
+                [],
+            )
+        self.assertEqual(
+            output_original_fields(output_fields=['realField', 'id']),
+            ['realField', 'id'],
+        )
 
     def testDetectWithWrongTypes(self):
         df = self._make_df(
@@ -714,7 +744,7 @@ class DFDetectBase(DFTestBase, ParquetFileChecker):
             df,
             cdict,
             per_constraint=True,
-            output_fields=[],
+            output_fields=True,
             interleave=True,
             repair=False,
         )
