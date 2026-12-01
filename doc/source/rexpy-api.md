@@ -6,7 +6,7 @@
 
 ```{eval-rst}
 .. automodule:: tdda.rexpy.rexpy
-    :members: extract, pdextract
+    :members: extract, dfextract
 ```
 
 ### Extractor Class

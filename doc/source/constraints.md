@@ -77,7 +77,7 @@ tdda discover [FLAGS] input [constraints.tdda]
 
   - a `.csv` file or other flat file
     (which can have
-    [associated metadata](serialformat.md#tdda-serial-colon-format))
+    [associated metadata](#tdda-serial-colon-format))
   - a `-`, meaning that a `.csv` file should be read from standard input
   - a `parquet` file containing a DataFrame, with extension
     `.parquet`
@@ -121,7 +121,7 @@ tdda verify [FLAGS] input [constraints.tdda]
 * `input` is one of:
 
   - a flat file (e.g. `.csv`), which can have
-    [associated metadata](serialformat.md#tdda-serial-colon-format)
+    [associated metadata](#tdda-serial-colon-format)
   - a `-`, meaning it will read a flat file from standard input
   - a `parquet` file containing a DataFrame, with extension
     `.parquet`
@@ -178,7 +178,7 @@ tdda detect [FLAGS] input constraints.tdda output
 * `input` is one of:
 
   - a flat file (e.g. `.csv`), which can have
-    [associated metadata](serialformat.md#tdda-serial-colon-format)
+    [associated metadata](#tdda-serial-colon-format)
   - a `-`, meaning it will read a flat file from standard input
   - a `parquet` file containing a DataFrame, with extension
     `.parquet`
@@ -248,7 +248,7 @@ command-line tool, it will by default be read using
 `pandas.read_csv` with modified default settings and performs
 date inference itself.
 
-The [`tdda.serial` colon format](serialformat.md#tdda-serial-colon-format)
+The [`tdda.serial` colon format](#tdda-serial-colon-format)
 can be used to supply metadata describing the flat file, allowing more
 accurate reading (types, separators, encodings, and so on).
 

@@ -24,8 +24,8 @@
 ## Pandas Constraints Objects
 
 ```{eval-rst}
-.. automodule:: tdda.constraints.pd.constraints
-    :members: PandasVerification, PandasDetection
+.. automodule:: tdda.constraints.df.constraints
+    :members: DFVerification, DFDetection
 ```
 
 ## Database Constraints Objects
