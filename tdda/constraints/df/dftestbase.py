@@ -183,6 +183,17 @@ class DFVerifyBase(DFTestBase):
         self.assertEqual(v.passes, 78)
         self.assertEqual(v.failures, 0)
 
+    def testElements92rexConstraintsObject(self):
+        # As testElements92rex, but the key test is that verify accepts
+        # an in-memory DatasetConstraints object instead of a path.
+        csv_path = os.path.join(TESTDATADIR, 'elements92.csv')
+        df = load_df(csv_path, engine=self.engine)
+        constraints_path = os.path.join(TESTDATADIR, 'elements92rex.tdda')
+        constraints = DatasetConstraints(loadpath=constraints_path)
+        v = verify(df, constraints)
+        self.assertEqual(v.passes, 78)
+        self.assertEqual(v.failures, 0)
+
     def testElements118CSV(self):
         csv_path = os.path.join(TESTDATADIR, 'elements118.csv')
         df = load_df(csv_path, engine=self.engine)
@@ -546,6 +557,20 @@ class DFDetectBase(DFTestBase, ParquetFileChecker):
             check_data=self.all_fields_except(['Index']),
             check_types=self.all_fields_except(['Index']),
         )
+
+    def testDetectElements118rexConstraintsObject(self):
+        # As testDetectElements118rexToDataFrame, but the key test is
+        # that detect accepts an in-memory DatasetConstraints object
+        # instead of a path.
+        csv_path = os.path.join(TESTDATADIR, 'elements118.csv')
+        df = load_df(csv_path, engine=self.engine)
+        constraints_path = os.path.join(TESTDATADIR, 'elements92rex.tdda')
+        constraints = DatasetConstraints(loadpath=constraints_path)
+        v = detect(
+            df, constraints, output_fields=['Z'], rowindex_is_index=False
+        )
+        self.assertEqual(v.passes, 61)
+        self.assertEqual(v.failures, 17)
 
     def testDetectElements118_csv_to_csv(self):
         self._detectElements('csv', 'csv')

@@ -45,7 +45,7 @@ from tdda.constraints.base import (
     DatasetConstraints,
     Verification,
     Detection,
-    constraints_from_path_or_dict,
+    constraints_from_path_or_object,
     PassFailCount,
 )
 from tdda.constraints.baseconstraints import (
@@ -903,11 +903,7 @@ def verify_df(
     pdv = DFConstraintVerifier(
         df, epsilon=epsilon, type_checking=type_checking
     )
-    if isinstance(constraints_path, dict):
-        constraints = DatasetConstraints()
-        constraints.initialize_from_dict(unicode_definite(constraints_path))
-    else:
-        constraints = DatasetConstraints(loadpath=constraints_path)
+    constraints = constraints_from_path_or_object(constraints_path)
     if repair and backend == OG_BACKEND and is_pandas_df(df):
         pdv.repair_field_types(constraints)
     n_records = df.shape[0]
@@ -1029,7 +1025,7 @@ def detect_df(
     pdv = DFConstraintVerifier(
         df, epsilon=epsilon, type_checking=type_checking
     )
-    constraints = constraints_from_path_or_dict(constraints_path)
+    constraints = constraints_from_path_or_object(constraints_path)
     if repair and is_pandas_df(df):
         pdv.repair_field_types(constraints)
     n_records = df.shape[0]

@@ -523,5 +523,6 @@ def add_verify_fields_flags(parser):
 
 
 def check_constraints_file(path):
-    if not os.path.exists(path):
+    # In-memory constraints (DatasetConstraints or dict) have no file
+    if isinstance(path, (str, os.PathLike)) and not os.path.exists(path):
         error('Constraints file not found: %s' % path)

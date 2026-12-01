@@ -1997,10 +1997,23 @@ def passthrough(content):
     return content
 
 
-def constraints_from_path_or_dict(path_or_dict):
-    if isinstance(path_or_dict, dict):
-        constraints = DatasetConstraints()
-        constraints.initialize_from_dict(unicode_definite(path_or_dict))
+def constraints_from_path_or_object(constraints):
+    """Get a ``DatasetConstraints`` object from any of the forms
+    accepted by verify and detect.
+
+    Args:
+        constraints: A ``DatasetConstraints`` object (returned as-is),
+            a dictionary with the structure of a ``.tdda`` file, or
+            a path to a ``.tdda`` file.
+
+    Returns:
+        DatasetConstraints
+    """
+    if isinstance(constraints, DatasetConstraints):
+        return constraints
+    elif isinstance(constraints, dict):
+        dc = DatasetConstraints()
+        dc.initialize_from_dict(unicode_definite(constraints))
+        return dc
     else:
-        constraints = DatasetConstraints(loadpath=path_or_dict)
-    return constraints
+        return DatasetConstraints(loadpath=constraints)
