@@ -1,5 +1,5 @@
 DATE    = December 2026
-VERSION = 3.3.01
+VERSION = 3.3.02
 
 TARGETS = tdda.txt \
           tdda-discover.txt \

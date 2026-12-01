@@ -6,6 +6,12 @@
 
 * **3.3.01**
 
+ - Update a couple of tdda.serial functions for Polars 2 API changes
+   (csv schema changes and `missing_utf8_is_empty_string` changes
+   to (not) empty_string_is_null)
+
+* **3.3.01**
+
  - The `.to_frame` / `.to_dataframe` methods on Verifications
    and detections now default to producing Polars DataFrames if a Polars
    DataFrame is passed in for verification or detection. Previously,
