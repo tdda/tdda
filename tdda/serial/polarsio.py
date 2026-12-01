@@ -669,6 +669,35 @@ def polars_infer_dates(df, specified_types=None):
     return df
 
 
+def positional_schema_args(kw):
+    """Make a full ``schema`` in polars ``read_csv`` arguments apply by
+    position, as Polars 1 did.
+
+    tdda uses a full ``schema`` (one entry per column, in order) both
+    to type and to name the columns, which Polars 1 applied by position.
+    Polars 2 matches ``schema`` keys to the column names instead (after
+    any ``new_columns``) and fails on any mismatch. Making the names
+    explicit with ``new_columns`` gives the same result in both.
+
+    Args:
+        kw (dict): Keyword arguments for ``pl.read_csv``.
+
+    Returns:
+        dict: The arguments, with ``new_columns`` set from ``schema``
+        if absent, or ``schema`` re-keyed to ``new_columns`` if present.
+    """
+    schema = kw.get('schema')
+    if not schema:
+        return kw
+    kw = dict(kw)
+    new_columns = kw.get('new_columns')
+    if new_columns:
+        kw['schema'] = dict(zip(new_columns, schema.values()))
+    else:
+        kw['new_columns'] = list(schema)
+    return kw
+
+
 def csv_to_polars(
     path=None,
     md_path=None,
@@ -769,6 +798,7 @@ def csv_to_polars(
     kw = set_delimiter_from_path(kw, path, 'separator')
     if infer_datetime_formats:
         kw.setdefault('try_parse_dates', True)
+    kw = positional_schema_args(kw)
     df = pl.read_csv(path, **kw)
     if rename_map:
         rename_map = {k: v for k, v in rename_map.items() if k in df.columns}
