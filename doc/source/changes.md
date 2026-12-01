@@ -6,10 +6,30 @@
 
 * **3.3.01** the `.to_frame` / `.to_dataframe` methods on Verifications
   and detections now default to producing Polars DataFrames if a Polars
-  DataDrame is passed in for verification or detection. Previously,
+  DataFrame is passed in for verification or detection. Previously,
   the DataFrame was always Pandas.
 
-* **3.3** TODO
+* **3.3.01** The `output_fields` parameter for detection now works more
+  naturally. If it is not specified (`None`), all original fields are
+  included in the detection output when `per_constraint` is `True`, and
+  none otherwise. `True`, `'*'` or `['*']` mean all fields; `False` or
+  `[]` mean none; a list of field names means just those fields.
+  **This is a breaking change:** previously `[]` meant all fields, so
+  code using `per_constraint=True, output_fields=[]` should now just
+  use `per_constraint=True`. The command-line `tdda detect` behaves as
+  before (a bare `--output-fields` still means all fields).
+
+* **3.3** Rexpy gains two companions:
+  - **Xerpy** (`tdda.rexpy.xerpy`, and the new `xerpy` command)
+    generates example strings matching a regular expression, the
+    inverse of rexpy's inference, with alternation branches chosen
+    evenly or weighted by their cardinality.
+  - **Regex quality measures** (`tdda.rexpy.quality`) score how well
+    a regex (or set of regexes) fits a population of strings, using
+    regex length and false-negative and false-positive rates, and
+    count the strings a regex can match over a given alphabet.
+
+  Also various rexpy bug fixes.
 
 * **3.2** Polars support throughout. The gaps in 3.0/3.1 were
 the constraints functionality and a few corners of the tdda
