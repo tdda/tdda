@@ -1954,7 +1954,6 @@ class TestConcreteRexMetricPostcodesViaXerpy(ReferenceTestCase):
     # it applies the optional subdistrict letter to all 124 areas
     # instead of restricting it to London.
 
-    @tag
     def test_postcode_re_7_against_tight2_xerpy_sample(self):
         q = ConcreteRexMetric(
             POSTCODE_RE_TIGHT2,
@@ -1966,7 +1965,6 @@ class TestConcreteRexMetricPostcodesViaXerpy(ReferenceTestCase):
         self.assertEqual(score.fnr, 0.0)
         self.assertIsNone(score.universe)
 
-    @tag
     def test_tight2_against_itself(self):
         # Candidate == spec, so both sides of the invariant apply at
         # once: fn=0 because every positive was generated FROM this
@@ -1988,7 +1986,6 @@ class TestConcreteRexMetricPostcodesViaXerpy(ReferenceTestCase):
         self.assertEqual(score.fpr, 0.0)
         self.assertIsNone(score.universe)
 
-    @tag
     def test_postcode_re_4c_against_tight2_xerpy_sample_finds_bug(self):
         # This is the finding that motivated TIGHT3: TIGHT2 lets a
         # London district take a subdistrict letter after either 1
@@ -2007,7 +2004,6 @@ class TestConcreteRexMetricPostcodesViaXerpy(ReferenceTestCase):
         score = q.evaluate(POSTCODE_RE_4C)
         self.assertGreater(score.fn, 0)
 
-    @tag
     def test_tight3_against_itself(self):
         # Same self-consistency invariant as test_tight2_against_itself
         q = ConcreteRexMetric(
@@ -2022,7 +2018,6 @@ class TestConcreteRexMetricPostcodesViaXerpy(ReferenceTestCase):
         self.assertEqual(score.fpr, 0.0)
         self.assertIsNone(score.universe)
 
-    @tag
     def test_postcode_re_4c_against_tight3_xerpy_sample_bug_fixed(self):
         # As test_postcode_re_4c_against_tight2_xerpy_sample_finds_bug,
         # but against TIGHT3: the fix (subdistrict letter only
@@ -2085,20 +2080,17 @@ class TestConcreteRexMetricValidatorModeFprDerivation(ReferenceTestCase):
         true_fp = 16 ** 7
         cls.true_fpr = true_fp / (universe - q.n_positives)
 
-    @tag
     def test_fgr_matches_true_value(self):
         # 6 sigma at n=20,000 (p=1/17) is ~0.01 -- generous enough
         # not to be flaky, tight enough to catch a real formula bug.
         self.assertAlmostEqual(self.score.fgr, self.TRUE_FGR, delta=0.01)
 
-    @tag
     def test_fpr_matches_true_value(self):
         # Propagated from the same sampling noise as fgr, scaled by
         # roughly candidate_cardinality/universe (~0.65 here), so a
         # tighter absolute tolerance than fgr's is still safe.
         self.assertAlmostEqual(self.score.fpr, self.true_fpr, delta=0.01)
 
-    @tag
     def test_fgr_and_fpr_are_plain_floats_not_countranges(self):
         # Neither pattern involves alternation, so count_strings
         # returns exact scalars throughout -- fpr/fgr should never
