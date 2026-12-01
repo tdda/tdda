@@ -85,8 +85,13 @@ class TestPolarsDataFrameComparisons(ReferenceTestCase):
         df = pl.DataFrame({'a': [1, 2, 3], 's': ['x', None, 'z']})
         ref_df = pl.DataFrame({'a': [1, 2, 3], 's': ['x', '', 'z']})
         self.assertDataFramesEquivalent(df, ref_df, fuzzy_nulls=True)
-        with self.assertRaises(AssertionError):
-            self.assertDataFramesEquivalent(df, ref_df)
+        # Without fuzzy_nulls they differ. (Checked directly, with
+        # create_temporaries=False, so that the expected difference
+        # does not write diff files or print diff commands.)
+        r = PolarsComparison().check_dataframe(
+            df, ref_df, create_temporaries=False
+        )
+        self.assertEqual(r.failures, 1)
 
     def testNoDiffsCSVParquet(self):
         self.assertOnDiskDataFrameCorrect(
