@@ -8,22 +8,22 @@
 
  - The `.to_frame` / `.to_dataframe` methods on Verifications
    and detections now default to producing Polars DataFrames if a Polars
-   DataDrame is passed in for verification or detection. Previously,
+   DataFrame is passed in for verification or detection. Previously,
    the DataFrame was always Pandas.
  - `fuzzy_nulls` implemented for Polars dataframes (allowing empty
    strings and nulls to be treated as equivalent).
  - Allow `verify` and `detect` calls to accept `Constraints` objects
-   as well as paths to files and dictionaries. They calls were always
+   as well as paths to files and dictionaries. The calls were always
    supposed to do this, and indeed the docstrings said they did.
  - The `output_fields` parameter for detection now works more
-  naturally. If it is not specified (`None`), all original fields are
-  included in the detection output when `per_constraint` is `True`, and
-  none otherwise. `True`, `'*'` or `['*']` mean all fields; `False` or
-  `[]` mean none; a list of field names means just those fields.
-  **This is a breaking change:** previously `[]` meant all fields, so
-  code using `per_constraint=True, output_fields=[]` should now just
-  use `per_constraint=True`. The command-line `tdda detect` behaves as
-  before (a bare `--output-fields` still means all fields).
+   naturally. If it is not specified (`None`), all original fields are
+   included in the detection output when `per_constraint` is `True`, and
+   none otherwise. `True`, `'*'` or `['*']` mean all fields; `False` or
+   `[]` mean none; a list of field names means just those fields.
+   **This is a breaking change:** previously `[]` meant all fields, so
+   code using `per_constraint=True, output_fields=[]` should now just
+   use `per_constraint=True`. The command-line `tdda detect` behaves as
+   before (a bare `--output-fields` still means all fields).
 
 * **3.3**
   - **Xerpy** (`tdda.rexpy.xerpy`, and the new `xerpy` command)
