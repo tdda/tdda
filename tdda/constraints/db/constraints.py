@@ -622,8 +622,9 @@ def verify_db_table(
         dbtype: Database type (e.g. ``'postgres'``, ``'mysql'``).
         db: Database connection object.
         tablename: Name of the table to verify.
-        constraints_path: Path to a JSON ``.tdda`` file, or an
-            in-memory ``DatasetConstraints`` object.
+        constraints_path: Path to a JSON ``.tdda`` file, an in-memory
+            ``DatasetConstraints`` object, or a dictionary with the
+            structure of a ``.tdda`` file.
         epsilon: Tolerance for min/max constraint checks, as a
             proportion of the constraint value. For example, ``0.01``
             allows values up to 1% larger than a max constraint without
@@ -718,8 +719,9 @@ def detect_db_table(
         dbtype: Database type (e.g. ``'postgres'``, ``'mysql'``).
         dbc: Database connection object.
         tablename: Name of the table to check.
-        constraints_path: Path to a JSON ``.tdda`` file, or an
-            in-memory ``DatasetConstraints`` object.
+        constraints_path: Path to a JSON ``.tdda`` file, an in-memory
+            ``DatasetConstraints`` object, or a dictionary with the
+            structure of a ``.tdda`` file.
         destination: Destination for output records.
         epsilon: Tolerance for min/max constraint checks, as a
             proportion of the constraint value. For example, ``0.01``

@@ -118,8 +118,9 @@ def verify(
 
     Args:
         indata: Path to a data file or a DataFrame to be verified.
-        constraints_path: Path to a JSON ``.tdda`` file, or an
-            in-memory ``DatasetConstraints`` object.
+        constraints_path: Path to a JSON ``.tdda`` file, an in-memory
+            ``DatasetConstraints`` object, or a dictionary with the
+            structure of a ``.tdda`` file.
         outdata: Optional destination for output data.
         verbose: Controls level of output reporting. Default is
             ``True``.
@@ -166,8 +167,9 @@ def detect(
 
     Args:
         indata: Path to a data file or a DataFrame to be checked.
-        constraints_path: Path to a JSON ``.tdda`` file, or an
-            in-memory ``DatasetConstraints`` object.
+        constraints_path: Path to a JSON ``.tdda`` file, an in-memory
+            ``DatasetConstraints`` object, or a dictionary with the
+            structure of a ``.tdda`` file.
         outpath: Optional path for output records (CSV or parquet).
             ``None`` for no output.
         engine: DataFrame engine: ``'pandas'`` or ``'polars'``.

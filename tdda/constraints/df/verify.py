@@ -56,9 +56,9 @@ def verify_df_from_file(
 
     Args:
         df_path: Path to a file to be verified (CSV or parquet).
-        constraints_path: Path to a JSON ``.tdda`` file, or an
-            in-memory ``tdda.constraints.base.DatasetConstraints``
-            object.
+        constraints_path: Path to a JSON ``.tdda`` file, an in-memory
+            ``DatasetConstraints`` object, or a dictionary with the
+            structure of a ``.tdda`` file.
         verbose: Controls level of output reporting.
         md_path: Metadata path for serial data, if any.
         **kwargs: Passed to ``verify_df``.

@@ -829,9 +829,9 @@ def verify_df(
 
     Args:
         df: DataFrame to be checked (Pandas or Polars).
-        constraints_path: Path to a JSON ``.tdda`` file, or an in-memory
-            dictionary containing the structured contents of a ``.tdda``
-            file.
+        constraints_path: Path to a JSON ``.tdda`` file, an in-memory
+            ``DatasetConstraints`` object, or a dictionary with the
+            structure of a ``.tdda`` file.
         epsilon: Tolerance for min/max constraint checks, as a proportion
             of the constraint value. For example, ``0.01`` allows values
             up to 1% larger than a max constraint without generating a
@@ -939,9 +939,9 @@ def detect_df(
 
     Args:
         df: DataFrame to be checked (Pandas or Polars).
-        constraints_path: Path to a JSON ``.tdda`` file, or an in-memory
-            dictionary containing the structured contents of a ``.tdda``
-            file.
+        constraints_path: Path to a JSON ``.tdda`` file, an in-memory
+            ``DatasetConstraints`` object, or a dictionary with the
+            structure of a ``.tdda`` file.
         epsilon: Tolerance for min/max constraint checks, as a proportion
             of the constraint value. For example, ``0.01`` allows values
             up to 1% larger than a max constraint without generating a

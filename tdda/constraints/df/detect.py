@@ -58,9 +58,9 @@ def detect_df_from_file(
     Args:
         df_path: Path to a file to detect against (CSV or parquet).
             Use ``None`` or ``'-'`` to read from stdin.
-        constraints_path: Path to a JSON ``.tdda`` file, or an
-            in-memory ``tdda.constraints.base.DatasetConstraints``
-            object.
+        constraints_path: Path to a JSON ``.tdda`` file, an in-memory
+            ``DatasetConstraints`` object, or a dictionary with the
+            structure of a ``.tdda`` file.
         outpath: Optional path (CSV or parquet) to write failing records
             to. ``None`` for no output.
         verbose: Controls level of output reporting.
