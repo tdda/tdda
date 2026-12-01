@@ -4,6 +4,13 @@
 
 ## This Version
 
+* **3.3.01** the `.to_frame` / `.to_dataframe` methods on Verifications
+  and detections now default to producing Polars DataFrames if a Polars
+  DataDrame is passed in for verification or detection. Previously,
+  the DataFrame was always Pandas.
+
+* **3.3** TODO
+
 * **3.2** Polars support throughout. The gaps in 3.0/3.1 were
 the constraints functionality and a few corners of the tdda
 functionality. So now:
