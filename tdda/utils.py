@@ -191,8 +191,27 @@ def dict_to_yaml(d, path=None):
         return yaml.dump(d)
 
 
+TOML_NULL = '␀'  # ␀ SYMBOL FOR NULL: TOML has no null
+
+
+def toml_nulls(v):
+    """Recursively replace ``None`` with ``TOML_NULL`` (␀), since TOML
+    has no null value."""
+    if v is None:
+        return TOML_NULL
+    elif isinstance(v, dict):
+        return {k: toml_nulls(u) for k, u in v.items()}
+    elif isinstance(v, (list, tuple)):
+        return [toml_nulls(u) for u in v]
+    else:
+        return v
+
+
 def dict_to_toml(d, path=None):
     """Serialize d to TOML, writing to path or returning as a string.
+
+    TOML has no null, so any ``None`` values are written as the string
+    ``TOML_NULL`` (``'␀'``, U+2400 SYMBOL FOR NULL).
 
     Args:
         d (dict): Dictionary to serialize.
@@ -201,6 +220,7 @@ def dict_to_toml(d, path=None):
     Returns:
         TOML string, or None if path was given.
     """
+    d = toml_nulls(d)
     if path:
         with open(path, 'wb') as f:
             tomli_w.dump(d, f)
