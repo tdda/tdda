@@ -8,7 +8,6 @@ SYNOPSIS
               [‐epsilon EPSILON] [‐o REPORT_PATH] [‐a] [‐f]
               [‐t {strict,loose}] [‐‐write‐all‐records]
               [‐‐per‐constraint] [‐‐no‐per‐constraint]
-              [‐‐no‐original‐fields] [‐‐original‐fields]
               [‐‐no‐output‐fields] [‐‐output‐fields [OUTPUT_FIELDS ...]]
               [‐r [REPORT ...]] [‐‐interleave] [‐‐no‐interleave]
               [‐‐index] [‐‐int] [‐‐key [KEY ...]] [‐‐dense]
@@ -84,12 +83,11 @@ OPTIONS
   [1m‐‐per‐constraint      [22mWrite one flag column per failing constraint in
                           addition to n_failures. Set by default.
   [1m‐‐no‐per‐constraint   [22mDo not write out any per‐constraint flag columns
-  [1m‐‐no‐original‐fields  [22mDo not write out original fields columns
-  [1m‐‐original‐fields     [22mWrite out original fields columns (default)
   [1m‐‐no‐output‐fields    [22mDo not write out any original fields in the output. By
                           default, all original columns will be included.
   [1m‐‐output‐fields [22m[[4mOUTPUT_FIELDS[24m ...]
-                          Specify original columns to write out.
+                          Specify original columns to write out (all of
+                          them if none are listed).
   [1m‐‐interleave          [22mInterleave ok columns with original fields.
   [1m‐‐no‐interleave       [22mDo not interleave ok columns with original fields.
   [1m‐‐index               [22mInclude a row‐number index in the output file when
@@ -152,6 +150,8 @@ SEE ALSO
 
   [1mTest Driven Data Analysis[0m
   [1m⟨https://book.tdda.info⟩ book by Nicholas J. Radcliffe chapters 2 7.[0m
+
+
 
 
 

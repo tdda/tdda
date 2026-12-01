@@ -1,5 +1,5 @@
 .nh
-.TH "TDDA DETECT" 1 "May 2026" "3.0" "tdda detect manual"
+.TH "TDDA DETECT" 1 "July 2026" "3.3.01" "tdda detect manual"
 .SH NAME
 \fBtdda detect\fR — Detect data that does not obey supplied constraints
 
@@ -8,7 +8,6 @@
             [-epsilon EPSILON] [-o REPORT_PATH] [-a] [-f]
             [-t {strict,loose}] [--write-all-records]
             [--per-constraint] [--no-per-constraint]
-            [--no-original-fields] [--original-fields]
             [--no-output-fields] [--output-fields [OUTPUT_FIELDS ...]]
             [-r [REPORT ...]] [--interleave] [--no-interleave]
             [--index] [--int] [--key [KEY ...]] [--dense]
@@ -111,17 +110,15 @@ the same functions as \fBtdda verify\fR\&.
 .br
 \fB--no-per-constraint\fR   Do not write out any per-constraint flag columns
 .br
-\fB--no-original-fields\fR  Do not write out original fields columns
-.br
-\fB--original-fields\fR     Write out original fields columns (default)
-.br
 \fB--no-output-fields\fR    Do not write out any original fields in the output. By
 .br
                         default, all original columns will be included.
 .br
 \fB--output-fields\fR [\fIOUTPUT_FIELDS\fP ...]
 .br
-                        Specify original columns to write out.
+                        Specify original columns to write out (all of
+.br
+                        them if none are listed).
 .br
 \fB--interleave\fR          Interleave ok columns with original fields.
 .br
