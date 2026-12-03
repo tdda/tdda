@@ -8,6 +8,6 @@ chardet >= 5.2
 rich >= 13.3
 regex
 tomli_w >= 1.2.0
-tomli >= 2.0
+tomli >= 2.0; python_version < "3.11"
 polars >= 1.30.0
 requests >= 2.28
