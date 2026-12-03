@@ -73,13 +73,10 @@ def discover_constraints_from_database(
         # should never happen
         return
 
-    output = constraints.to_json(tddafile=constraints_path)
-
     if constraints_path:
-        with open(constraints_path, 'w', encoding='utf-8') as f:
-            f.write(output)
-    else:
-        print(output)
+        return constraints.write(constraints_path)
+    output = constraints.to_json()
+    print(output)
     return output
 
 

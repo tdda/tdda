@@ -408,6 +408,23 @@ TestPandasFieldVerification.set_default_data_location(TESTDATADIR)
 # Pandas-only: DDD and date DataFrame tests
 # ---------------------------------------------------------------------------
 
+def drop_tddafile_lines(lines):
+    """Drop tddafile from reports (and the commas JSON needs before it).
+
+    Discovery reports include tddafile now that write() stores it on
+    the constraints before the reports are written.
+    """
+    out = []
+    for line in lines:
+        if 'tddafile' not in line:
+            out.append(line)
+        elif not line.rstrip().endswith(',') and out:
+            # tddafile was last in its JSON object, so the line before
+            # it gained a comma it would not otherwise have.
+            out[-1] = out[-1].rstrip().removesuffix(',')
+    return out
+
+
 class TestPandasDataFrameConstraints(ReferenceTestCase):
     norm_paths = True
 
@@ -489,7 +506,10 @@ class TestPandasDataFrameConstraints(ReferenceTestCase):
             ref_path = os.path.join(TESTREPORTSDIR, f'ddd-dv.{fmt}')
             actual_path = swap_ext(actual_constraints, fmt)
             self.assertFileCorrect(
-                actual_path, ref_path, ignore_patterns=TDDA_MD_IGNORES
+                actual_path,
+                ref_path,
+                ignore_patterns=TDDA_MD_IGNORES,
+                preprocess=drop_tddafile_lines,
             )
 
     def testDiscoverDataframeDates(self):

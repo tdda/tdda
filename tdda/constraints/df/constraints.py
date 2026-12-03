@@ -1256,8 +1256,7 @@ def discover_df(
 
         df = pd.DataFrame({'a': [1, 2, 3], 'b': ['one', 'two', np.nan]})
         constraints = discover_df(df)
-        with open('example_constraints.tdda', 'w', encoding='utf-8') as f:
-            f.write(constraints.to_json())
+        constraints.write('example_constraints.tdda')
 
     See *simple_generation.py* in the :ref:`constraint_examples`
     for a slightly fuller example.
@@ -1293,17 +1292,15 @@ def write_constraints(
     report_formats=None,
     verbose=False,
 ):
-    out_json = constraints.to_json(tddafile=constraints_path)
     if constraints_path and constraints_path != '-':
-        with open(constraints_path, 'w', encoding='utf-8') as f:
-            f.write(out_json)
+        constraints.write(constraints_path)
         if report_formats:
             constraints.write_discovery_reports(
                 report_path or constraints_path, report_formats
             )
 
     elif verbose or constraints_path == '-':
-        print(out_json)
+        print(constraints.to_json(tddafile=constraints_path))
 
 
 def file_format(path):

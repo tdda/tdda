@@ -1,9 +1,14 @@
+import json
 import os
+import shutil
 import tempfile
+
+import pandas as pd
 
 from tdda.referencetest import ReferenceTestCase, tag
 
 from tdda.constraints import discover, verify, detect
+from tdda.constraints.base import DatasetConstraints, STAMP_METADATA_KEYS
 from tdda.utils import constraints_testdata_path as tdpath, rprint, swap_ext
 
 TESTDATA_DIR = os.path.join(os.path.dirname(__file__), 'testdata')
@@ -124,6 +129,107 @@ class TestCommonConstraints(ReferenceTestCase):
         # And calc_all_non_nulls_boolean fails with odd error
         # And it doesn't like dates fields in dtype...which is OK
         # I suppose.
+
+
+class TestConstraintsWrite(ReferenceTestCase):
+    def setUp(self):
+        self.tmp_dir = tempfile.mkdtemp()
+        df = pd.DataFrame({'a': [1, 2, 3], 'b': ['x', 'y', 'z']})
+        self.c = discover(df, verbose=False)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
+
+    def path(self, name):
+        return os.path.join(self.tmp_dir, name)
+
+    def metadata(self, path):
+        with open(path, encoding='utf-8') as f:
+            return json.load(f).get('creation_metadata')
+
+    def testWriteSetsMetadata(self):
+        p = self.path('c.tdda')
+        out = self.c.write(p)
+        md = self.metadata(p)
+        with open(p, encoding='utf-8') as f:
+            self.assertEqual(f.read(), out)
+        for k in STAMP_METADATA_KEYS:
+            self.assertIn(k, md)
+        self.assertEqual(md['tddafile'], p)
+        self.assertEqual(self.c.tddafile, p)
+        self.assertEqual(md['n_records'], 3)
+        # Not discovered from a file, so no source; write adds none.
+        self.assertNotIn('source', md)
+        self.assertNotIn('dataset', md)
+        self.assertNotIn('history', md)
+
+    def testWriteOverrides(self):
+        p = self.path('c.tdda')
+        self.c.write(p, source='data.csv', n_records=99, creator='me')
+        md = self.metadata(p)
+        self.assertEqual(md['source'], 'data.csv')
+        self.assertEqual(md['n_records'], 99)
+        self.assertEqual(md['creator'], 'me')
+        self.assertEqual(self.c.n_records, 99)
+        with self.assertRaises(ValueError):
+            self.c.write(p, n_recs=1)
+
+    def testWriteNoMetadata(self):
+        p = self.path('c.tdda')
+        self.c.write(p, no_metadata=True)
+        self.assertIsNone(self.metadata(p))
+        self.assertEqual(self.c.n_records, 3)  # object unchanged
+
+    def testWriteNoUpdate(self):
+        p = self.path('c.tdda')
+        local_time = self.c.local_time
+        self.c.write(p, update_metadata=False)
+        md = self.metadata(p)
+        self.assertEqual(md['local_time'], local_time)
+        self.assertEqual(md['tddafile'], p)  # recorded in output only
+        self.assertIsNone(self.c.tddafile)
+
+    def testToJsonDefaultUnchanged(self):
+        before = dict(self.c.get_metadata())
+        d = json.loads(self.c.to_json(tddafile='x.tdda'))
+        self.assertEqual(d['creation_metadata']['tddafile'], 'x.tdda')
+        self.assertEqual(self.c.get_metadata(), before)
+
+    def testHistory(self):
+        p1, p2, p3 = (self.path(f'c{i}.tdda') for i in (1, 2, 3))
+        self.c.write(p1)
+        self.assertNotIn('history', self.metadata(p1))
+
+        DatasetConstraints(loadpath=p1).write(p2, creator='other')
+        history = self.metadata(p2)['history']
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]['tddafile'], p1)
+        self.assertEqual(history[0]['creator'], self.c.creator)
+        allowed = set(STAMP_METADATA_KEYS) | {'tddafile'}
+        self.assertLessEqual(set(history[0]), allowed)
+
+        DatasetConstraints(loadpath=p2).write(p3)
+        history = self.metadata(p3)['history']
+        self.assertEqual(len(history), 2)
+        self.assertEqual(history[0]['tddafile'], p1)
+        self.assertEqual(history[1]['tddafile'], p2)
+        self.assertEqual(history[1]['creator'], 'other')
+        self.assertEqual(self.metadata(p3)['n_records'], 3)
+
+    def testClearMetadata(self):
+        p1, p2, p3 = (self.path(f'c{i}.tdda') for i in (1, 2, 3))
+        self.c.write(p1)
+        c = DatasetConstraints(loadpath=p1)
+        c.write(p2)
+        self.assertIn('history', self.metadata(p2))
+        c.clear_metadata()
+        self.assertIsNone(c.n_records)
+        self.assertEqual(c.history, [])
+        c.write(p3)
+        md = self.metadata(p3)
+        self.assertNotIn('history', md)
+        self.assertNotIn('n_records', md)
+        self.assertEqual(md['tddafile'], p3)
 
 
 class TestDiscoverReports(ReferenceTestCase):

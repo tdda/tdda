@@ -131,6 +131,16 @@ METADATA_KEYS = (
     'tddafile',
 )
 
+# Metadata keys refreshed by DatasetConstraints.stamp_metadata
+# (tddafile is set separately, only if a path is given).
+STAMP_METADATA_KEYS = (
+    'local_time',
+    'utc_time',
+    'creator',
+    'host',
+    'user',
+)
+
 
 class Marks:
     tick = '✓'  # This is a tick mark; whether or not it displays in editors
@@ -222,9 +232,11 @@ class DatasetConstraints(object):
         n_records: Number of records in the source dataset.
         n_selected: Number of records selected (if filtering was applied).
         source: Source path or description.
+        history: List of dicts recording earlier metadata values,
+            oldest first (see ``stamp_metadata``).
 
-    The key method for saving discovered constraints is ``to_json()``,
-    which serializes the constraints to a ``.tdda`` JSON string.
+    The key method for saving constraints is ``write(path)``;
+    ``to_json()`` serializes the constraints to a ``.tdda`` JSON string.
     """
 
     def __init__(
@@ -246,6 +258,8 @@ class DatasetConstraints(object):
         self.dataset = None
         self.n_records = None
         self.n_selected = None
+        self.rdbms = None
+        self.history = []
         self.allowed_fields = None
         self.required_fields = None
         self.no_md = no_md
@@ -348,6 +362,9 @@ class DatasetConstraints(object):
                 self.__dict__[k] = v
                 if k == 'tddafile':
                     self.loadpath = v  # I think...
+        history = metadata.get('history')
+        if isinstance(history, list):
+            self.history = [dict(h) for h in history if isinstance(h, dict)]
 
         try:
             self.postloadhook(in_constraints)
@@ -355,9 +372,12 @@ class DatasetConstraints(object):
             pass
 
     def set_dates_user_host_creator(self, as_at=None):
+        self.as_at = as_at
+        self.set_times_user_host_creator()
+
+    def set_times_user_host_creator(self):
         now = datetime.datetime.now()
         utcnow = datetime.datetime.now(datetime.timezone.utc)
-        self.as_at = as_at
         self.local_time = now.isoformat(timespec='seconds')
         self.utc_time = utcnow.isoformat(timespec='seconds')
         self.host = socket.gethostname()
@@ -368,6 +388,48 @@ class DatasetConstraints(object):
             self.user = ''
         self.set_creator()
 
+    def stamp_metadata(self, tddafile=None, refresh=True, **overrides):
+        """Update the metadata, recording the old values in history.
+
+        Args:
+            tddafile (str): Path the constraints are being written to.
+                Stored as ``tddafile`` unless ``None`` or ``'-'``.
+            refresh (bool): If ``True``, set the times, creator, host
+                and user to current values. Other metadata (source,
+                dataset, n_records, n_selected, rdbms, as_at) is never
+                changed except by overrides.
+            **overrides: Values for any metadata keys (see
+                ``METADATA_KEYS``), applied last.
+
+        Side-effects:
+            If the object already had a ``tddafile`` (it was loaded
+            or written before), appends to ``history`` a dict of the
+            old values of any keys that changed (unset ones omitted).
+
+        Raises:
+            ValueError: If an override is not a metadata key.
+        """
+        bad = [k for k in overrides if k not in METADATA_KEYS]
+        if bad:
+            raise ValueError(
+                'Unknown metadata key(s): %s' % ', '.join(sorted(bad))
+            )
+        old = {k: getattr(self, k, None) for k in METADATA_KEYS}
+        if refresh:
+            self.set_times_user_host_creator()
+        if tddafile and tddafile != '-':
+            self.tddafile = tddafile
+        for k, v in overrides.items():
+            setattr(self, k, v)
+        if old['tddafile'] is not None:
+            changed = outdict(
+                (k, old[k])
+                for k in METADATA_KEYS
+                if old[k] is not None and old[k] != getattr(self, k)
+            )
+            if changed:
+                self.history.append(changed)
+
     def get_metadata(self, tddafile=None):
         d = outdict(
             (k, getattr(self, k, None))
@@ -376,20 +438,51 @@ class DatasetConstraints(object):
         )
         if tddafile:
             d['tddafile'] = tddafile
+        if self.history:
+            d['history'] = self.history
         return d
 
     def clear_metadata(self):
-        self.metadata = None
+        """Clear all metadata, including history."""
+        for k in METADATA_KEYS:
+            setattr(self, k, None)
+        self.history = []
 
-    def to_dict(self, tddafile=None):
+    def to_dict(
+        self,
+        tddafile=None,
+        update_metadata=False,
+        no_metadata=False,
+        **overrides,
+    ):
         """
         Converts the constraints in this object to a dictionary.
+
+        Args:
+            tddafile (str): Path to record as ``tddafile`` in the
+                metadata. Without ``update_metadata``, this affects
+                only the output, not the object.
+            update_metadata (bool): If ``True``, update the object's
+                metadata first (see ``stamp_metadata``).
+            no_metadata (bool): If ``True``, omit the metadata section.
+                (It is also omitted if the object's ``no_md`` is set.)
+            **overrides: Values for metadata keys, stored on the
+                object (with history) before conversion.
+
+        Returns:
+            dict: The constraints, as in a ``.tdda`` file.
         """
+        if update_metadata or overrides:
+            self.stamp_metadata(
+                tddafile if update_metadata else None,
+                refresh=update_metadata,
+                **overrides,
+            )
         constraints = outdict(
             ((f, v.to_dict_value()) for f, v in self.fields.items())
         )
         metadata = self.get_metadata(tddafile=tddafile)
-        if self.no_md:
+        if self.no_md or no_metadata:
             metadata = None
         d = outdict()
         if metadata:
@@ -409,12 +502,64 @@ class DatasetConstraints(object):
 
         return d
 
-    def to_json(self, tddafile=None):
+    def to_json(
+        self,
+        tddafile=None,
+        update_metadata=False,
+        no_metadata=False,
+        **overrides,
+    ):
         """
         Converts the constraints in this object to JSON.
         The resulting JSON is returned.
+
+        Arguments are as for ``to_dict``.
         """
-        return dict_to_json(self.to_dict(tddafile=tddafile))
+        return dict_to_json(
+            self.to_dict(
+                tddafile=tddafile,
+                update_metadata=update_metadata,
+                no_metadata=no_metadata,
+                **overrides,
+            )
+        )
+
+    def write(
+        self,
+        path,
+        update_metadata=True,
+        no_metadata=False,
+        **overrides,
+    ):
+        """
+        Writes the constraints to a ``.tdda`` (JSON) file.
+
+        Args:
+            path (str): Path to write to, or ``'-'`` for stdout.
+            update_metadata (bool): If ``True`` (the default), set
+                the times, creator, host and user to current values
+                and ``tddafile`` to ``path``, recording old values in
+                ``history`` (see ``stamp_metadata``).
+            no_metadata (bool): If ``True``, write no metadata. (None
+                is written if the object's ``no_md`` is set either.)
+            **overrides: Values for metadata keys (e.g. ``source``,
+                ``n_records``), applied after the updates.
+
+        Returns:
+            str: The JSON written.
+        """
+        out_json = self.to_json(
+            tddafile=None if path == '-' else path,
+            update_metadata=update_metadata,
+            no_metadata=no_metadata,
+            **overrides,
+        )
+        if path == '-':
+            print(out_json)
+        else:
+            with open(path, 'w', encoding='utf-8') as f:
+                f.write(out_json)
+        return out_json
 
     def sort_fields(self, fields=None):
         """
