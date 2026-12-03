@@ -550,7 +550,7 @@ class DFDetectBase(DFTestBase, ParquetFileChecker):
             report='fields',
             outpath=detectfile,
             output_fields=['Z'],
-            rowindex_is_index=False,
+            rownumber_is_index=False,
         )
         self.assertEqual(v.passes, 61)
         self.assertEqual(v.failures, 17)
@@ -570,7 +570,7 @@ class DFDetectBase(DFTestBase, ParquetFileChecker):
             outpath=detectfile,
             output_fields=['Z'],
             per_constraint=True,
-            rowindex_is_index=False,
+            rownumber_is_index=False,
         )
         self.assertEqual(v.passes, 61)
         self.assertEqual(v.failures, 17)
@@ -583,7 +583,7 @@ class DFDetectBase(DFTestBase, ParquetFileChecker):
         df = load_df(csv_path, engine=self.engine)
         constraints_path = os.path.join(TESTDATADIR, 'elements92rex.tdda')
         v = detect(
-            df, constraints_path, output_fields=['Z'], rowindex_is_index=False
+            df, constraints_path, output_fields=['Z'], rownumber_is_index=False
         )
         self.assertEqual(v.passes, 61)
         self.assertEqual(v.failures, 17)
@@ -604,7 +604,7 @@ class DFDetectBase(DFTestBase, ParquetFileChecker):
         constraints_path = os.path.join(TESTDATADIR, 'elements92rex.tdda')
         constraints = DatasetConstraints(loadpath=constraints_path)
         v = detect(
-            df, constraints, output_fields=['Z'], rowindex_is_index=False
+            df, constraints, output_fields=['Z'], rownumber_is_index=False
         )
         self.assertEqual(v.passes, 61)
         self.assertEqual(v.failures, 17)
