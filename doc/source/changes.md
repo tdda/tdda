@@ -14,6 +14,8 @@
    to being off for backwards compatibility.
  - Fixed problem of sometimes passing None to `tomli_w` for writing
    reports. These are now passed as the string U+2400 ("␀") instead.
+ - Upgraded some TDDA reports from discover, detect, verify, mostly
+   HTML, and smaller changes to .txt and .md.
 
 * **3.3.01**
 
