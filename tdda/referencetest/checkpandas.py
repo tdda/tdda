@@ -220,7 +220,7 @@ class PandasComparison(BaseComparison):
             try:
                 df = pandas_read_df(path, backend=backend)
                 if reset_index and not df.index.is_monotonic_increasing:
-                    df.reset_index(drop=True, inplace=True)
+                    df = df.reset_index(drop=True)
                 return df
             except FileNotFoundError:
                 if actual_df is not None:
@@ -292,7 +292,7 @@ class PandasComparison(BaseComparison):
 
     @staticmethod
     def _sort_df(df, sortby):
-        df.sort_values(sortby, inplace=True)
+        return df.sort_values(sortby)
 
     @staticmethod
     def _apply_condition(df, condition):

@@ -482,7 +482,7 @@ class DFConstraintDetector(BaseConstraintDetector):
                                 df_to_save.index,
                             )
                         )
-                    df_to_save.reset_index(inplace=True, drop=True)
+                    df_to_save = df_to_save.reset_index(drop=True)
                 else:
                     pair = (
                         unique_column_name(df_to_save, 'RowNumber'),

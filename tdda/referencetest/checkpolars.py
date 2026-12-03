@@ -138,6 +138,10 @@ class PolarsComparison(BaseComparison):
     def _types_match(t1, t2, level=None):
         return polars_types_match(t1, t2, level)
 
+    @staticmethod
+    def _sort_df(df, sortby):
+        return df.sort(sortby)
+
     ####
 
 

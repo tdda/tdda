@@ -177,7 +177,7 @@ class DFVerifyBase(DFTestBase):
                 vdf.sort('field').write_csv(), f'{ref_stem}_polars.csv'
             )
         else:
-            vdf.sort_values('field', inplace=True)
+            vdf = vdf.sort_values('field')
             self.assertStringCorrect(vdf.to_string(), f'{ref_stem}.df')
 
     def testElements92(self):
