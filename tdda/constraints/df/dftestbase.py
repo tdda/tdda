@@ -730,6 +730,32 @@ class DFDetectBase(DFTestBase, ParquetFileChecker):
             ['realField', 'id'],
         )
 
+    def testDetectIndexColumn(self):
+        # Index is 0-based (default Pandas index; Polars positions);
+        # RowNumber is 1-based. Same for both engines.
+        df = self._make_df({'x': [1, 2, -9, 4, -9]})
+        cdict = {'fields': {'x': {'type': 'int', 'sign': 'positive'}}}
+        cases = (
+            (True, 'Index', ['2', '4']),
+            (False, 'RowNumber', ['3', '5']),
+        )
+        for rownumber_is_index, name, expected in cases:
+            outpath = os.path.join(
+                self.tmp_dir, f'index_{self.engine}_{name}.csv'
+            )
+            detect(
+                df,
+                cdict,
+                outpath=outpath,
+                index=True,
+                rownumber_is_index=rownumber_is_index,
+                verbose=False,
+            )
+            with open(outpath) as f:
+                rows = [line.strip().split(',') for line in f]
+            self.assertEqual(rows[0][0], name)
+            self.assertEqual([r[0] for r in rows[1:]], expected)
+
     def testDetectWithWrongTypes(self):
         df = self._make_df(
             {'a': [1, 2, 3], 'b': ['one', 'two', 'three']}

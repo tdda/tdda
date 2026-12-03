@@ -277,8 +277,8 @@ def detect_parser(usage=''):
         '--index',
         action='store_true',
         help='Include a row-number index in the output file '
-        'when detecting. Rows are usually numbered from '
-        '1, unless the input file already has an index.',
+        'when detecting. Rows are numbered from 1 (the '
+        'first data row in the input file).',
     )
     parser.add_argument(
         '--int',

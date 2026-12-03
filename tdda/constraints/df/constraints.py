@@ -594,7 +594,13 @@ class DFConstraintDetector(BaseConstraintDetector):
             if add_index:
                 stem = 'Index' if rownumber_is_index else 'RowNumber'
                 idxname = unique_column_name(df_to_save, stem)
-                idx = pl.Series(idxname, range(1, len(df_to_save) + 1))
+                # Polars has no index: number rows from 0 for 'Index'
+                # (matching a default Pandas index) and from 1 for
+                # 'RowNumber' (matching Pandas and data rows in a file).
+                start = 0 if rownumber_is_index else 1
+                idx = pl.Series(
+                    idxname, range(start, len(df_to_save) + start)
+                )
                 df_to_save = df_to_save.insert_column(0, idx)
             if not write_all_records:
                 df_to_save = df_to_save.filter(
@@ -1073,16 +1079,22 @@ def detect_df(
             - ``False`` or ``[]``: none.
             - a list of field names: those fields.
 
-        index: If ``True``, include a row-number index (from 0) in the
-            detection output. Automatically enabled if no original
-            fields are included. Default is ``False``.
+        index: If ``True``, include an index column in the detection
+            output. Automatically enabled if no original fields are
+            included. Default is ``False``. See ``rownumber_is_index``
+            for what the column contains.
         in_place: If ``True``, add detection indicator columns directly
             to the input DataFrame. If ``outpath`` is also set, failing
             records are also written to file. Default is ``False``.
-        rownumber_is_index: Set to ``False`` if the DataFrame was loaded
-            from a CSV file, so that detection output refers to file row
-            numbers rather than DataFrame index values. Default is
-            ``True``.
+        rownumber_is_index: Controls the index column. If ``True``
+            (the default), it is called ``Index``: for Pandas, it holds
+            the DataFrame's index values (0, 1, 2, ... for a default
+            index); for Polars, which has no index, it holds row
+            positions numbered from 0. If ``False``, it is called
+            ``RowNumber`` and holds row numbers starting from 1 for
+            both engines. Set to ``False`` if the DataFrame was loaded
+            from a file, so that the output refers to data rows in the
+            file (the first data row, after any header, is 1).
         int_bools: If ``True``, write boolean indicator values as
             integers (``1``/``0``) rather than ``true``/``false``.
             Default is ``False``.
