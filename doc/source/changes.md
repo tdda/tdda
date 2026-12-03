@@ -8,6 +8,10 @@
 
  - Fix polars detect implementation to match pandas and the documentation,
    by indexing from zero.
+ - Add `.write` method to `DatasetConstraints` objects, with options
+   for updating metadata and keeping a history. `to_json` on the same
+   object also gains update and history functionality, but those default
+   to being off for backwards compatibility.
 
 * **3.3.01**
 
