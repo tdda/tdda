@@ -223,8 +223,7 @@ Optional flags include:
 * `--index`  
   Include a row-number index in the output file. The row number is
   automatically included if no output fields are specified. Rows are
-  usually numbered from 1, unless the (parquet) input file already has
-  an index.
+  numbered from 1 (the first data row in the input file).
 
 If no records fail any of the constraints, then no output file is
 created (and if the output file already exists, it is deleted).
