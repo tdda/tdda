@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<title>TDDA Failure Report</title>
+	<style type="text/css">.Sans, body {font-family: Geneva, Helvetica, Arial, Verdana, Sans-serif;}
+.tt {font-family: Menlo, monospace, "Andale Mono", "Courier", "Courier New";}
+.separator {margin: 10px 0 10px 0;}
+
+a:link {color: #C00000; text-decoration: none;}
+a:hover {color: #FF0000; text-decoration: none;}
+a:visited{color: #800000; text-decoration: none;}
+
+.tdred {
+ color: #E00000;
+ font-weight: bold;
+}
+.tdgreen {
+ color: #008000;
+}
+.nullgrey {
+ color: #C0C0C0;
+}
+
+table.padrh {
+ padding-left: 20px;
+}
+
+table.padrh th {
+ padding: 0px 3px 0px 3px;
+ text-align: right;
+}
+table.padrh td {
+ padding: 0px 3px 0px 3px;
+ font-family: Courier, "Courier New", monospace;
+}
+table.solid, table.light {
+ border-spacing: 0px;
+}
+table.solid, table.solid td, table.solid th, table.solid tr {
+ border-collapse: collapse;
+ border: 1px solid #808080;
+ empty-cells: show;
+}
+
+table.solid td {text-align: right}
+table.nb {border-collapse: separate;}
+table.nb,table.nb td, table.nb th, table.nb tr {border: 0px}
+table.rh td {text-align: right;}
+
+tr td.mdl {text-align: left;}
+
+.colsep {
+ width: 0px;
+ background-color: #808080;
+}
+
+.rowsep {
+ height: 0px;
+ background-color: #808080;
+}
+
+table.tdver, table.tdver td, table.tdver th, table.tdver tr {
+ border-collapse: collapse;
+ border: 1px solid #808080; empty-cells: show;
+}
+
+table.tdver tr td, table.tdvercell {
+ margin-left: auto;
+ margin-right: auto;
+}
+
+table.tdvercell, table.tdvercell td, table.tdvercell th, table.tdvercell tr {
+ border-collapse: collapse;
+ border: 0px solid #808080; empty-cells: show;
+ text-align: center;
+}
+
+table.tdvercell td {
+ font-size: x-large;
+ padding: 3px;
+ font-weight: bold;
+}
+
+table.tdver td {
+ padding: 3px;
+}
+
+.break {
+    padding: 6pt;
+}
+
+</style>
+    </head>
+    <body>
+	<h1>TDDA FAILURE REPORT</h1>
+	<div id="tdda-detect">
+	    <h2>Summary:</h2>
+	    <table class="solid tdda">
+		<tr>
+		    <th colspan="1" bgcolor="#A8A8A8" rowspan="2">Name</th>
+		    <th colspan="2" bgcolor="#A8A8A8">Failures</th>
+		    <th colspan="3" bgcolor="#A8A8A8">Type</th>
+		    <th colspan="3" bgcolor="#A8A8A8">Minimum</th>
+		    <th colspan="3" bgcolor="#A8A8A8">Maximum</th>
+		    <th colspan="3" bgcolor="#A8A8A8">Sign</th>
+		    <th colspan="3" bgcolor="#A8A8A8">Values</th>
+		    <th colspan="3" bgcolor="#A8A8A8">Rex</th>
+		</tr>
+		<tr>
+		    <th bgcolor="#A8A8A8">Values</th>
+		    <th bgcolor="#A8A8A8">Constraints</th>
+		    <th bgcolor="#A8A8A8">Allowed</th>
+		    <th bgcolor="#A8A8A8">Actual</th>
+		    <th bgcolor="#A8A8A8">✓</th>
+		    <th bgcolor="#A8A8A8">Allowed</th>
+		    <th bgcolor="#A8A8A8">Actual</th>
+		    <th bgcolor="#A8A8A8">✓</th>
+		    <th bgcolor="#A8A8A8">Allowed</th>
+		    <th bgcolor="#A8A8A8">Actual</th>
+		    <th bgcolor="#A8A8A8">✓</th>
+		    <th bgcolor="#A8A8A8">Allowed</th>
+		    <th bgcolor="#A8A8A8">Actual</th>
+		    <th bgcolor="#A8A8A8">✓</th>
+		    <th bgcolor="#A8A8A8">Allowed</th>
+		    <th bgcolor="#A8A8A8">Actual</th>
+		    <th bgcolor="#A8A8A8">✓</th>
+		    <th bgcolor="#A8A8A8">Allowed</th>
+		    <th bgcolor="#A8A8A8">Actual</th>
+		    <th bgcolor="#A8A8A8">✓</th>
+		</tr>
+		<tr>
+		    <td>
+user_id		    </td>
+		    <td>
+0		    </td>
+		    <td>
+0		    </td>
+		    <td>int</td>
+		    <td>
+int		    </td>
+		    <td>
+<span class="tdgreen">✓</span>		    </td>
+		    <td>1</td>
+		    <td>
+1		    </td>
+		    <td>
+<span class="tdgreen">✓</span>		    </td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td>positive</td>
+		    <td>
+positive		    </td>
+		    <td>
+<span class="tdgreen">✓</span>		    </td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		</tr>
+		<tr>
+		    <td>
+age		    </td>
+		    <td>
+<span class="tdred">2</span>		    </td>
+		    <td>
+<span class="tdred">2</span>		    </td>
+		    <td>int</td>
+		    <td>
+int		    </td>
+		    <td>
+<span class="tdgreen">✓</span>		    </td>
+		    <td>18</td>
+		    <td>
+<span class="tdred">17</span>		    </td>
+		    <td>
+<span class="tdred">✗</span>		    </td>
+		    <td>80</td>
+		    <td>
+<span class="tdred">95</span>		    </td>
+		    <td>
+<span class="tdred">✗</span>		    </td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		</tr>
+		<tr>
+		    <td>
+email		    </td>
+		    <td>
+<span class="tdred">1</span>		    </td>
+		    <td>
+<span class="tdred">1</span>		    </td>
+		    <td>string</td>
+		    <td>
+string		    </td>
+		    <td>
+<span class="tdgreen">✓</span>		    </td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td>
+<pre class="emptycommand"><span class="anchor">^</span><span style="color: #303030;">[^@]+</span><span style="color: #BF0F00;">@</span><span style="color: #008AA5;">[^@]+</span><span style="color: #E57200;">\.</span><span style="color: #007F15;">[^@]+</span><span class="anchor">$</span></pre>		    </td>
+		    <td>&quot;invalid-email&quot;</td>
+		    <td>
+<span class="tdred">✗</span>		    </td>
+		</tr>
+		<tr>
+		    <td>
+plan		    </td>
+		    <td>
+<span class="tdred">1</span>		    </td>
+		    <td>
+<span class="tdred">1</span>		    </td>
+		    <td>string</td>
+		    <td>
+string		    </td>
+		    <td>
+<span class="tdgreen">✓</span>		    </td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td>&quot;basic&quot;<br/>&quot;current&quot;<br/>&quot;premium&quot;</td>
+		    <td>
+<span class="tdred">e.g. &quot;gold&quot;</span>		    </td>
+		    <td>
+<span class="tdred">✗</span>		    </td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		</tr>
+		<tr>
+		    <td>
+score		    </td>
+		    <td>
+0		    </td>
+		    <td>
+0		    </td>
+		    <td>real</td>
+		    <td>
+real		    </td>
+		    <td>
+<span class="tdgreen">✓</span>		    </td>
+		    <td>0</td>
+		    <td>
+50.0		    </td>
+		    <td>
+<span class="tdgreen">✓</span>		    </td>
+		    <td>100</td>
+		    <td>
+95.2		    </td>
+		    <td>
+<span class="tdgreen">✓</span>		    </td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		    <td></td>
+		</tr>
+	    </table>
+	    <div class="separator">
+	    </div>
+	    <h2>Fields:</h2>
+	    <h3>Field: age</h3>
+	    <ul>
+		<li>
+		    <b>Constraint: </b>
+		    <code>min</code>
+		    : 		    <code>18</code>
+		</li>
+		<li>
+		    <b>Failures: </b>
+		    1 / 6 (16.67%)		    <ul>
+			<li>
+			    <code>5: 17</code>
+			</li>
+		    </ul>
+		</li>
+	    </ul>
+	    <ul>
+		<li>
+		    <b>Constraint: </b>
+		    <code>max</code>
+		    : 		    <code>80</code>
+		</li>
+		<li>
+		    <b>Failures: </b>
+		    1 / 6 (16.67%)		    <ul>
+			<li>
+			    <code>3: 95</code>
+			</li>
+		    </ul>
+		</li>
+	    </ul>
+	    <h3>Field: email</h3>
+	    <ul>
+		<li>
+		    <b>Constraint: </b>
+		    <code>rex</code>
+		    : 		    <code>^[^@]+@[^@]+\.[^@]+$</code>
+		</li>
+		<li>
+		    <b>Failures: </b>
+		    1 / 6 (16.67%)		    <ul>
+			<li>
+			    <code>3: &quot;invalid-email&quot;</code>
+			</li>
+		    </ul>
+		</li>
+	    </ul>
+	    <h3>Field: plan</h3>
+	    <ul>
+		<li>
+		    <b>Constraint: </b>
+		    <code>allowed_values</code>
+		    : 		    <code>&quot;basic&quot;</code>
+		    , 		    <code>&quot;current&quot;</code>
+		    , 		    <code>&quot;premium&quot;</code>
+		</li>
+		<li>
+		    <b>Failures: </b>
+		    1 / 6 (16.67%)		    <ul>
+			<li>
+			    <code>3: &quot;gold&quot;</code>
+			</li>
+		    </ul>
+		</li>
+	    </ul>
+	</div>
+    </body>
+</html>

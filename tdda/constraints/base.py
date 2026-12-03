@@ -82,6 +82,20 @@ CONSTRAINT_COLS = dict(
     )
 )
 
+# Column titles for the detection summary table, in order
+DETECT_TABLE_TITLES = dict(
+    (
+        ('type', 'Type'),
+        ('min', 'Minimum'),
+        ('max', 'Maximum'),
+        ('sign', 'Sign'),
+        ('max_nulls', 'Max Nulls'),
+        ('no_duplicates', 'Duplicates'),
+        ('allowed_values', 'Values'),
+        ('rex', 'Rex'),
+    )
+)
+
 
 STANDARD_FIELD_CONSTRAINTS = tuple(CONSTRAINT_SUFFIX_MAP.keys())
 STANDARD_CONSTRAINT_SUFFIXES = tuple(CONSTRAINT_SUFFIX_MAP.values())
@@ -624,11 +638,7 @@ class DatasetConstraints(object):
         )
 
     def to_html_report(self, outpath=None):
-        xml = XML(
-            html=True,
-            headerAttr={'title': 'TDDA Discover Report'},
-            css=tdda_css(),
-        )
+        xml = XML(html=5, title='TDDA Discover Report', css=tdda_css())
         xml.WriteElement('h1', 'TDDA Discover Report')
         xml.AddBalancedXML(self.table.toHTML())
         xml.CloseXML()
@@ -1428,26 +1438,25 @@ class Verification(object):
             fails: dictionary keyed on fieldname for fields with any failures.
             constraints: original constraints
         """
+        constraint_fields = constraints['fields']
+        kinds = [  # only constraint kinds that some field has
+            k
+            for k in DETECT_TABLE_TITLES
+            if any(
+                k in fc or (k in ('min', 'max') and f'{k}_length' in fc)
+                for fc in constraint_fields.values()
+            )
+        ]
         headers = ['Values', 'Constraints'] + [
             'Allowed',
             'Actual',
             Marks.tick,
-        ] * 8
-        structured_header = [
-            [1, 2, 'Name'],
-            [2, 1, 'Failures'],
-            [3, 1, 'Type'],
-            [3, 1, 'Minimum'],
-            [3, 1, 'Maximum'],
-            [3, 1, 'Sign'],
-            [3, 1, 'Max Nulls'],
-            [3, 1, 'Duplicates'],
-            [3, 1, 'Values'],
-            [3, 1, 'Rex'],
+        ] * len(kinds)
+        structured_header = [[1, 2, 'Name'], [2, 1, 'Failures']] + [
+            [3, 1, DETECT_TABLE_TITLES[k]] for k in kinds
         ]
         rows = []
         htmlrows = []
-        constraint_fields = constraints['fields']
         for field, fc in constraint_fields.items():
             fail_details = fails['_field_stats'].get(field)
             cfail_details = fails['_constraint_stats'].get(field)
@@ -1470,8 +1479,8 @@ class Verification(object):
                 ]
             else:
                 row = [field, '0', '0']
-                htmlrow = ['field', '0', '0']
-            for k in CONSTRAINT_COLS:
+                htmlrow = [field, '0', '0']
+            for k in kinds:
                 kind = k
                 c = fc.get(kind, None)
                 if c is None and kind in ('min', 'max'):
@@ -2078,14 +2087,10 @@ def write_html_detect_report(d, outpath, config, table=None):
     Writes a human-readable textual report on detection failures
     """
     ffv = config.format_failure_values
-    xml = XML(
-        html=True,
-        headerAttr={'title': 'TDDA Failure Report'},
-        css=tdda_css(),
-    )
+    xml = XML(html=5, title='TDDA Failure Report', css=tdda_css())
 
     xml.WriteElement('h1', 'TDDA FAILURE REPORT')
-    xml.OpenElement('div', attributes=(('id', 'tdda-discover'),))
+    xml.OpenElement('div', attributes=(('id', 'tdda-detect'),))
 
     if table:
         xml.WriteElement('h2', 'Summary:')
@@ -2100,18 +2105,17 @@ def write_html_detect_report(d, outpath, config, table=None):
             xml.OpenElement('li')
             xml.WriteElement('b', 'Constraint: ')
             xml.WriteElement('code', constraint)
+            xml.WriteContent(': ')
             value = results['constraint_value']
-            xml.WriteContent(':')
-            xml.WriteElement('code', value)
+            values = value if isinstance(value, (list, tuple)) else [value]
+            is_rex = constraint == 'rex'
+            for iv, v in enumerate(values):
+                if iv > 0:
+                    xml.WriteContent(', ')
+                xml.WriteElement(
+                    'code', v if is_rex else config.format_value(v)
+                )
             xml.CloseElement('li')
-
-            # TODO: Can probably go. Confirm HTML is correct,
-            # including for rex constraints
-            # is_rex = constraint == 'rex'
-            # label = f'Constraint: {constraint}: '
-            # fval = config.format_constraint_value(
-            #     value, len(label), 4, rex=is_rex
-            # )
 
             nf = results['n_failures']
             n = nf + results['n_passes']
@@ -2119,14 +2123,13 @@ def write_html_detect_report(d, outpath, config, table=None):
             xml.OpenElement('li')
             xml.WriteElement('b', 'Failures: ')
             xml.WriteContent(f'{nf:,} / {n:,} ({pc})')
-            xml.CloseElement('li')
-
             xml.OpenElement('ul')
             for failure in results['failures']:
                 xml.OpenElement('li')
                 xml.WriteElement('code', f'{ffv(failure)}')
                 xml.CloseElement('li')
             xml.CloseElement('ul')
+            xml.CloseElement('li')
             xml.CloseElement('ul')
     xml.CloseElement('div')
 

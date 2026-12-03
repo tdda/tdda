@@ -232,6 +232,63 @@ class TestConstraintsWrite(ReferenceTestCase):
         self.assertEqual(md['tddafile'], p3)
 
 
+
+class TestDetectReportFormats(ReferenceTestCase):
+    """Detection reports (HTML, text, Markdown) for a small dataset.
+
+    Two constraint kinds (max_nulls, no_duplicates) are unused, so the
+    HTML summary should omit their columns; score has no failures.
+    """
+
+    def testDetectReports(self):
+        df = pd.DataFrame(
+            {
+                'user_id': [1, 2, 3, 4, 5, 6],
+                'age': [25, 34, 95, 41, 17, 60],
+                'email': [
+                    'a@b.com',
+                    'c@d.org',
+                    'invalid-email',
+                    'e@f.net',
+                    'g@h.io',
+                    'i@j.co',
+                ],
+                'plan': ['basic', 'premium', 'gold', 'basic', 'current',
+                         'premium'],
+                'score': [78.3, 95.2, 50.0, 61.5, 88.0, 70.1],
+            }
+        )
+        cdict = {
+            'fields': {
+                'user_id': {'type': 'int', 'min': 1, 'sign': 'positive'},
+                'age': {'type': 'int', 'min': 18, 'max': 80},
+                'email': {'type': 'string', 'rex': [r'^[^@]+@[^@]+\.[^@]+$']},
+                'plan': {
+                    'type': 'string',
+                    'allowed_values': ['basic', 'current', 'premium'],
+                },
+                'score': {'type': 'real', 'min': 0, 'max': 100},
+            }
+        }
+        tmp_dir = tempfile.mkdtemp()
+        try:
+            outpath = os.path.join(tmp_dir, 'detect-report.csv')
+            detect(
+                df,
+                cdict,
+                outpath=outpath,
+                report_formats=['html', 'txt', 'md'],
+                key=['user_id'],
+                verbose=False,
+            )
+            for fmt in ('html', 'txt', 'md'):
+                self.assertFileCorrect(
+                    swap_ext(outpath, fmt),
+                    reportpath(f'detect-report.{fmt}'),
+                )
+        finally:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+
 class TestDiscoverReports(ReferenceTestCase):
     norm_paths = True
 

@@ -221,7 +221,7 @@ class Frag:
 
 def colour_regexes(regex_list):
     r = [Regex2Rex(r).frags for r in regex_list]
-    return Dummy(html=Rex2HTML(r, group=True, anchor=True, asList=False))
+    return Dummy(html=Rex2HTML(r, group=False, anchor=True, asList=False))
 
 
 class PRNGState:

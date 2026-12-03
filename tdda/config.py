@@ -174,13 +174,14 @@ class Config(BaseConfig):
 
     def format_value(self, v):
         if isinstance(v, list) or isinstance(v, tuple):
-            return f'[{(self.format_value(V) for V in v)}]'
+            return '[%s]' % ', '.join(self.format_value(V) for V in v)
         if pd.isnull(v):
             return self.null_rep
         if type(v) is str:
             m = re.match(DATETIME_RE, v)
             if m:
                 return v[:10] if m.group(1) else v
+            return json.dumps(v, ensure_ascii=False)  # as in summary tables
         if type(v) is datetime.datetime:
             s = v.isoformat('T', timespec='seconds')
             return s[:10] if v.hour or v.minute or v.second else s
@@ -190,21 +191,16 @@ class Config(BaseConfig):
         self, value, start_col, indent, max_width=79, tabsize=2, rex=False
     ):
         if not isinstance(value, list) and not isinstance(value, tuple):
-            return self.format_value(value)
-        if len(value) == 1:
-            if rex:
-                return self.format_value(value[0]).strip("'")
-            else:
-                return self.format_value(value[0])
+            return value if rex else self.format_value(value)
+        # Regular expressions are shown exactly as written
+        formatted = [v if rex else self.format_value(v) for v in value]
+        if len(formatted) == 1:
+            return formatted[0]
 
-        s = self.format_value(value)
-
+        s = ', '.join(formatted)
         if len(s) + start_col <= max_width:
             return s
 
-        formatted = [self.format_value(v) for v in value]
-        if rex:
-            formatted = [v.strip("'") for v in formatted]
         lines = []
         width = max_width - indent - tabsize
         items = []
