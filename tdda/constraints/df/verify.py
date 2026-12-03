@@ -56,15 +56,21 @@ def verify_df_from_file(
 
     Args:
         df_path: Path to a file to be verified (CSV or parquet).
+            Use ``None`` or ``'-'`` to read from stdin.
         constraints_path: Path to a JSON ``.tdda`` file, an in-memory
             ``DatasetConstraints`` object, or a dictionary with the
-            structure of a ``.tdda`` file.
-        verbose: Controls level of output reporting.
+            structure of a ``.tdda`` file. If ``None``, uses
+            ``df_path`` with its extension replaced by ``.tdda``.
+        verbose: If ``True`` (the default), print the verification.
         md_path: Metadata path for serial data, if any.
+        engine: ``'pandas'`` or ``'polars'``. Defaults to config,
+            then ``'pandas'``.
+        backend: Pandas dtype backend (``'numpy_nullable'``,
+            ``'pyarrow'``, etc.).
         **kwargs: Passed to ``verify_df``.
 
     Returns:
-        JSON description of verification results.
+        ``tdda.constraints.df.constraints.DFVerification`` object.
     """
     if df_path == '-' or df_path is None:
         df_path = StringIO(sys.stdin.read())

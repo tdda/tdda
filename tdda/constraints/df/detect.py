@@ -60,10 +60,15 @@ def detect_df_from_file(
             Use ``None`` or ``'-'`` to read from stdin.
         constraints_path: Path to a JSON ``.tdda`` file, an in-memory
             ``DatasetConstraints`` object, or a dictionary with the
-            structure of a ``.tdda`` file.
+            structure of a ``.tdda`` file. If ``None``, uses
+            ``df_path`` with its extension replaced by ``.tdda``.
         outpath: Optional path (CSV or parquet) to write failing records
             to. ``None`` for no output.
-        verbose: Controls level of output reporting.
+        engine: ``'pandas'`` or ``'polars'``. Defaults to config,
+            then ``'pandas'``.
+        backend: Pandas dtype backend (``'numpy_nullable'``,
+            ``'pyarrow'``, etc.).
+        verbose: If ``True`` (the default), print the detection.
         **kwargs: Passed to ``detect_df``.
 
     Returns:
