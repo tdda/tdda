@@ -11,7 +11,6 @@ import os
 import re
 import socket
 import sys
-import tomli_w
 import yaml
 
 
@@ -609,13 +608,7 @@ class DatasetConstraints(object):
         )
 
     def to_toml_report(self, outpath=None):
-        return write_or_return(
-            self.to_dict(),
-            tomli_w.dump,
-            tomli_w.dumps,
-            path=outpath,
-            binary=True,
-        )
+        return dict_to_toml(self.to_dict(), outpath)
 
     def to_text_report(self, outpath=None):
         return write_or_return(
