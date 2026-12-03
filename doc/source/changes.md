@@ -12,6 +12,8 @@
    for updating metadata and keeping a history. `to_json` on the same
    object also gains update and history functionality, but those default
    to being off for backwards compatibility.
+ - Fixed problem of sometimes passing None to `tomli_w` for writing
+   reports. These are now passed as the string U+2400 ("␀") instead.
 
 * **3.3.01**
 
