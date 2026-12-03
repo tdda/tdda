@@ -91,8 +91,8 @@ OPTIONS
   [1m‐‐interleave          [22mInterleave ok columns with original fields.
   [1m‐‐no‐interleave       [22mDo not interleave ok columns with original fields.
   [1m‐‐index               [22mInclude a row‐number index in the output file when
-                          detecting. Rows are usually numbered from 1,
-                          unless the input file already has an index.
+                          detecting. Rows are numbered from 1 (the first
+                          data row in the input file).
   [1m‐‐int                 [22mWrite out boolean fields as integers, with 1 for true
                           and 0 for false.
   [1m‐‐key [KEY ...]       [22mKey or key fields to use when reporting failures

@@ -439,8 +439,8 @@ them if none are listed).
 `--interleave`          Interleave ok columns with original fields.  
 `--no-interleave`       Do not interleave ok columns with original fields.  
 `--index`               Include a row-number index in the output file when  
-detecting. Rows are usually numbered from 1,
-unless the input file already has an index.
+detecting. Rows are numbered from 1 (the first
+data row in the input file).
 
 `--int`                 Write out boolean fields as integers, with 1 for true  
 and 0 for false.

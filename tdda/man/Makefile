@@ -1,5 +1,6 @@
-DATE    = December 2026
-VERSION = 3.3.02
+DATE    := $(shell date '+%B %Y')
+VERSION := $(shell tdda version)
+
 
 TARGETS = tdda.txt \
           tdda-discover.txt \
@@ -71,3 +72,7 @@ $(TARGETS): %.txt: %.md
 PHONY:
 svg:
 	(cd ../referencetest; GENSVG=1 python testtddadiff.py)
+
+version:
+	echo $(VERSION)
+	echo $(DATE)
