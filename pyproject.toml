@@ -1,18 +1,5 @@
 [build-system]
-requires = [
-  "setuptools >= 40.6.0",
-  "wheel",
-  "numpy >= 1.23.5",
-  "pytest",
-  "pandas >= 2.0",
-  "pyarrow >= 15.0",
-  "pyyaml >= 6.0",
-  "chardet >= 5.2",
-  "rich >= 13.3",
-  "regex >= 2.5.148",
-  "tomli_w >= 1.2.0",
-  "tomli >= 2.0; python_version < '3.11'",
-]
+requires = ["setuptools >= 61", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
