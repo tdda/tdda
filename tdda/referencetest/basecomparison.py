@@ -266,8 +266,8 @@ class BaseComparison:
             if any([c in sortby for c in state.missing_cols]):
                 self.info('Cannot sort on missing columns')
             else:
-                self._sort_df(df, sortby)
-                self._sort_df(ref_df, sortby)
+                df = self._sort_df(df, sortby)
+                ref_df = self._sort_df(ref_df, sortby)
 
         # If a condition is specifed, apply it to both DataFrames
         if condition:

@@ -1,3 +1,5 @@
+import datetime
+
 from collections import namedtuple
 from tdda.abstractdf import (
     bool_type,
@@ -279,6 +281,8 @@ def single_col_diffs(left, right, missings=None):
     elif nR > nL:
         R = right[:nL]
     if col_types_match(L, R, level='loose'):
+        if ispd:
+            L, R = pd_dates_to_datetimes(L, R)
         if (
             ispd
             and str(L.dtype).startswith('datetime')
@@ -293,6 +297,37 @@ def single_col_diffs(left, right, missings=None):
     if missings is not None:
         difference = different | missings
     return ColDiff(different, df_len_diff(left, right))
+
+
+def pd_dates_to_datetimes(L, R):
+    """
+    If one Pandas series is (naive) datetime64 and the other holds
+    ``datetime.date`` objects, convert the dates to the datetime type.
+
+    Pandas currently infers this when comparing, but that is deprecated
+    (Pandas4Warning); afterwards, the dates would never compare equal.
+    """
+    import pandas as pd
+
+    if is_naive_datetime64(L) and holds_dates(R):
+        R = pd.to_datetime(R).astype(L.dtype)
+    elif is_naive_datetime64(R) and holds_dates(L):
+        L = pd.to_datetime(L).astype(R.dtype)
+    return L, R
+
+
+def is_naive_datetime64(s):
+    return str(s.dtype).startswith('datetime64[') and ',' not in str(s.dtype)
+
+
+def holds_dates(s):
+    """Is s an object series whose non-null values are all dates?"""
+    if s.dtype != object:
+        return False
+    values = s.dropna()
+    return len(values) > 0 and all(
+        isinstance(v, datetime.date) for v in values
+    )
 
 
 def create_row_diff_counts(masks):
