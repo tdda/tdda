@@ -1,9 +1,10 @@
+import copy
 import os
 import regex as re
 
 from collections import OrderedDict, namedtuple
 
-from tdda.utils import TDDAError
+from tdda.utils import TDDAError, md_cell
 from tdda.xmlgen import XML
 
 
@@ -383,12 +384,44 @@ class Table:
             print([type(S) for S in s])
             raise
 
+    def escaped_for_markdown(self):
+        """
+        Returns a copy of the table with all cell and header text escaped
+        for Markdown, so that column widths are measured on the text
+        that will actually be written.
+        """
+        t = copy.copy(self)
+        t.rows = [[md_cell(c) for c in row] for row in self.rows]
+        if self.header:
+            t.header = [md_cell(h) for h in self.header]
+        if self.oneLineHeader:
+            t.oneLineHeader = [md_cell(h) for h in self.oneLineHeader]
+        if self.groupHeader is not None:
+            t.groupHeader = md_cell(self.groupHeader)
+        return t
+
     def toMarkdown(
-        self, format=True, transpose=False, flavour='github', pretty=True
+        self,
+        format=True,
+        transpose=False,
+        flavour='github',
+        pretty=True,
+        escape=True,
     ):
         """
-        Creates a markdown version of the table
+        Creates a markdown version of the table.
+
+        Cell and header text is escaped (pipes, markup) unless escape is
+        False.
         """
+        if escape:
+            return self.escaped_for_markdown().toMarkdown(
+                format=format,
+                transpose=transpose,
+                flavour=flavour,
+                pretty=pretty,
+                escape=False,
+            )
         assert flavour in ('github', 'mmd')
         if self.isEmpty(self.emptyIfEmpty):
             return ''

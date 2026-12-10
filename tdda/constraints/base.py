@@ -37,6 +37,8 @@ from tdda.utils import (
     rednz,
     redblack,
     coloured_tick_cross,
+    md_code,
+    md_text,
     print_stderr,
     TDDAError,
     globlike_match,
@@ -2062,9 +2064,9 @@ def write_markdown_detect_report(d, outpath, config):
         f.write('# TDDA FAILURES REPORT:\n')
         f.write('## FIELDS:\n')
         for field, constraints in d['fields'].items():
-            f.write(f'\n### Field: {field}\n')
+            f.write(f'\n### Field: {md_text(field)}\n')
             for ic, (constraint, results) in enumerate(constraints.items()):
-                label = f'**Constraint:** `{constraint}`: '
+                label = f'**Constraint:** {md_code(constraint)}: '
                 value = results['constraint_value']
                 is_rex = constraint == 'rex'
                 fval = config.format_constraint_value(
@@ -2073,13 +2075,13 @@ def write_markdown_detect_report(d, outpath, config):
                 if fval.startswith('\n'):
                     label = label[:-1]
                 nl = '\n' if ic > 0 else ''
-                f.write(f'{nl} * {label}`{fval}`\n')
+                f.write(f'{nl} * {label}{md_code(fval)}\n')
                 nf = results['n_failures']
                 n = nf + results['n_passes']
                 pc = results['failure_rate']
                 f.write(f'   * **Failures:** {nf:,} / {n:,} ({pc})\n')
                 for failure in results['failures']:
-                    f.write(f'      * `{ffv(failure)}`\n')
+                    f.write(f'      * {md_code(ffv(failure))}\n')
 
 
 def write_html_detect_report(d, outpath, config, table=None):

@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 import tempfile
 from types import SimpleNamespace
@@ -420,6 +421,134 @@ class TestHTMLReportEscaping(ReferenceTestCase):
             }
         }
         self.assertEscaped(self.detect_html(df, cdict))
+
+
+class TestMarkdownEscaping(ReferenceTestCase):
+    """Markdown reports must escape field names and values.
+
+    See https://github.com/tdda/tdda/issues/53
+    """
+
+    EVIL = '<img src=x onerror=document.body.dataset.pwned=1>'
+
+    def setUp(self):
+        self.tmp_dir = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
+
+    def detect_md(self, df, cdict):
+        outpath = os.path.join(self.tmp_dir, 'out.csv')
+        detect(
+            df,
+            cdict,
+            outpath=outpath,
+            report_formats=['md'],
+            verbose=False,
+        )
+        with open(swap_ext(outpath, 'md'), encoding='utf-8') as f:
+            return f.read()
+
+    def discover_md(self, cdict):
+        path = os.path.join(self.tmp_dir, 'c.tdda')
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(cdict, f)
+        return DatasetConstraints(loadpath=path).to_markdown_report()
+
+    def testDetectHeadingEscapesFieldName(self):
+        df = pd.DataFrame({'ok': [1, 2, 3], self.EVIL: [1, 2, 99]})
+        cdict = {
+            'fields': {
+                'ok': {'type': 'int', 'min': 0, 'max': 10},
+                self.EVIL: {'type': 'int', 'min': 0, 'max': 10},
+            }
+        }
+        md = self.detect_md(df, cdict)
+        self.assertNotIn('Field: ' + self.EVIL, md)
+        self.assertIn('### Field: \\' + self.EVIL, md)
+
+    def testDetectHeadingCannotBeSplitByNewline(self):
+        name = 'a\n# Injected heading'
+        df = pd.DataFrame({name: [1, 2, 99]})
+        cdict = {'fields': {name: {'type': 'int', 'min': 0, 'max': 10}}}
+        md = self.detect_md(df, cdict)
+        self.assertNotIn('\n# Injected heading', md)
+
+    def testDetectCodeSpanSurvivesBackticks(self):
+        value = '`x` ' + self.EVIL
+        df = pd.DataFrame({'plan': ['basic', value]})
+        cdict = {
+            'fields': {
+                'plan': {'type': 'string', 'allowed_values': ['basic']},
+            }
+        }
+        md = self.detect_md(df, cdict)
+        self.assertIn('      * ``"' + value + '"``\n', md)
+
+    def testDetectOrdinaryNamesUnchanged(self):
+        df = pd.DataFrame({'user_id': [1, 2, 99]})
+        cdict = {'fields': {'user_id': {'type': 'int', 'max': 10}}}
+        md = self.detect_md(df, cdict)
+        self.assertIn('### Field: user_id\n', md)
+
+    def testDiscoverTableEscapesPipes(self):
+        md = self.discover_md(
+            {
+                'fields': {
+                    'plan': {'type': 'string', 'rex': ['^(basic|gold)$']},
+                    'a|b': {'type': 'int', 'min': 1, 'max': 5},
+                }
+            }
+        )
+        lines = [ln for ln in md.splitlines() if ln.startswith('|')]
+        self.assertTrue(lines)
+        self.assertIn('^(basic\\|gold)$', md)
+        self.assertIn('a\\|b', md)
+        counts = {len(re.findall(r'(?<!\\)\|', ln)) for ln in lines}
+        self.assertEqual(len(counts), 1)
+
+    def testDiscoverTableKeepsAlignment(self):
+        md = self.discover_md(
+            {
+                'fields': {
+                    'plan': {'type': 'string', 'rex': ['^(basic|gold)$']},
+                    'a|b': {'type': 'int', 'min': 1, 'max': 5},
+                }
+            }
+        )
+        lines = [ln for ln in md.splitlines() if ln.startswith('|')]
+        self.assertEqual(len({len(ln) for ln in lines}), 1)
+
+    def testDiscoverTableEscapesMarkup(self):
+        md = self.discover_md(
+            {'fields': {'<b>x</b>': {'type': 'int', 'min': 1, 'max': 5}}}
+        )
+        self.assertNotIn('<b>', md)
+        self.assertIn('&lt;b>', md)
+
+    def testMdCodeHelper(self):
+        from tdda.utils import md_code
+
+        self.assertEqual(md_code('abc'), '`abc`')
+        self.assertEqual(md_code('a`b'), '``a`b``')
+        self.assertEqual(md_code('`a'), '`` `a ``')
+        self.assertEqual(md_code('a``b`'), '``` a``b` ```')
+        self.assertEqual(md_code('x\n# y'), '`x # y`')
+        self.assertEqual(md_code('x\n    y'), '`x\n    y`')
+
+    def testMdTextHelper(self):
+        from tdda.utils import md_text
+
+        self.assertEqual(md_text('user_id'), 'user_id')
+        self.assertEqual(md_text('R&D'), 'R&D')
+        self.assertEqual(md_text('a b-c.d'), 'a b-c.d')
+        self.assertEqual(md_text('<b>'), '\\<b>')
+        self.assertEqual(md_text('*a*'), '\\*a\\*')
+        self.assertEqual(md_text('[x](y)'), '\\[x\\](y)')
+        self.assertEqual(md_text('a`b'), 'a\\`b')
+        self.assertEqual(md_text('&lt;'), '\\&lt;')
+        self.assertEqual(md_text('a\n# b'), 'a # b')
+        self.assertEqual(md_text('_a_'), '\\_a\\_')
 
 
 class TestOddFieldNames(ReferenceTestCase):

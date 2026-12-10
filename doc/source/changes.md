@@ -11,6 +11,8 @@
  - Fixed a crash in detection with Pandas DataFrames when a failing
    field's name is not a valid Python identifier (e.g. contains spaces
    or punctuation) (#54).
+ - Markdown reports now escape field names and values, and table cells
+   containing `|` no longer break the table (#53).
 
 * **3.3.03**
 
