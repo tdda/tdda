@@ -2,6 +2,7 @@ import json
 import os
 import shutil
 import tempfile
+from types import SimpleNamespace
 
 import pandas as pd
 
@@ -9,6 +10,9 @@ from tdda.referencetest import ReferenceTestCase, tag
 
 from tdda.constraints import discover, verify, detect
 from tdda.constraints.base import DatasetConstraints, STAMP_METADATA_KEYS
+from tdda.constraints.console import main_with_argv
+from tdda.constraints.df.constraints import DFVerification
+from tdda.pd.utils import find_safe_null_rep
 from tdda.utils import constraints_testdata_path as tdpath, rprint, swap_ext
 
 TESTDATA_DIR = os.path.join(os.path.dirname(__file__), 'testdata')
@@ -288,6 +292,188 @@ class TestDetectReportFormats(ReferenceTestCase):
                 )
         finally:
             shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+class TestHTMLReportEscaping(ReferenceTestCase):
+    """Field names (and constraint values) must be escaped in HTML reports.
+
+    See https://github.com/tdda/tdda/issues/52
+    """
+
+    EVIL = '<img src=x onerror=document.body.dataset.pwned=1>'
+    ESCAPED = '&lt;img src=x onerror=document.body.dataset.pwned=1&gt;'
+
+    def setUp(self):
+        self.tmp_dir = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp_dir, ignore_errors=True)
+
+    def path(self, name):
+        return os.path.join(self.tmp_dir, name)
+
+    def write_csv(self, name, lines):
+        with open(self.path(name), 'w', encoding='utf-8') as f:
+            f.write('\n'.join(lines) + '\n')
+        return self.path(name)
+
+    def cli(self, *args):
+        """Run the tdda CLI in-process; return exit code (0 if no exit)."""
+        try:
+            main_with_argv(['tdda'] + list(args), verbose=False)
+        except SystemExit as e:
+            return e.code or 0
+        return 0
+
+    def read(self, name):
+        with open(self.path(name), encoding='utf-8') as f:
+            return f.read()
+
+    def assertEscaped(self, html):
+        self.assertNotIn(self.EVIL, html)
+        self.assertIn(self.ESCAPED, html)
+
+    def detect_html(self, df, cdict):
+        outpath = self.path('out.csv')
+        detect(
+            df,
+            cdict,
+            outpath=outpath,
+            report_formats=['html'],
+            verbose=False,
+        )
+        return self.read('out.html')
+
+    def testCLIDiscoverThenDetectEscapesFieldName(self):
+        # The steps from the bug report, via the CLI.
+        ref = self.write_csv(
+            'reference.csv', [self.EVIL + ',amount', 'a,10', 'b,20']
+        )
+        batch = self.write_csv(
+            'batch.csv', [self.EVIL + ',amount', 'a,10', 'b,99999']
+        )
+        tdda = self.path('ref.tdda')
+        self.cli('discover', ref, tdda)
+        self.cli(
+            'detect', batch, tdda, self.path('failures.csv'),
+            '-r', 'html', '-o', self.path('report'),
+        )
+        self.assertEscaped(self.read('report.html'))
+
+    def testCLIDetectFromConstraintsFileOnly(self):
+        # Field name only in the .tdda file; absent from the data.
+        batch = self.write_csv('batch.csv', ['amount', '10', '99999'])
+        tdda = self.path('evil.tdda')
+        cdict = {
+            'fields': {
+                'amount': {'type': 'int', 'min': 0, 'max': 100},
+                self.EVIL: {'type': 'int', 'min': 0, 'max': 10},
+            }
+        }
+        with open(tdda, 'w', encoding='utf-8') as f:
+            json.dump(cdict, f)
+        self.cli(
+            'detect', batch, tdda, self.path('failures.csv'),
+            '-r', 'html', '-o', self.path('report'),
+        )
+        self.assertEscaped(self.read('report.html'))
+
+    def testDetectFieldWithFailures(self):
+        df = pd.DataFrame({'ok': [1, 2, 3], self.EVIL: [1, 2, 99]})
+        cdict = {
+            'fields': {
+                'ok': {'type': 'int', 'min': 0, 'max': 10},
+                self.EVIL: {'type': 'int', 'min': 0, 'max': 10},
+            }
+        }
+        self.assertEscaped(self.detect_html(df, cdict))
+
+    def testDetectFieldWithoutFailures(self):
+        # The other htmlrow branch: the odd field passes, another fails.
+        df = pd.DataFrame({'ok': [1, 2, 99], self.EVIL: [1, 2, 3]})
+        cdict = {
+            'fields': {
+                'ok': {'type': 'int', 'min': 0, 'max': 10},
+                self.EVIL: {'type': 'int', 'min': 0, 'max': 10},
+            }
+        }
+        self.assertEscaped(self.detect_html(df, cdict))
+
+    def testDiscoverHTMLReportEscapesFieldName(self):
+        # Reported as already correct; guard against regression.
+        df = pd.DataFrame({self.EVIL: [1, 2, 3]})
+        constraints = discover(df, verbose=False)
+        path = self.path('discover.html')
+        constraints.to_html_report(path)
+        self.assertEscaped(self.read('discover.html'))
+
+    def testDetectHTMLEscapesConstraintValues(self):
+        # Values from a .tdda file also reach the report.
+        df = pd.DataFrame({'plan': ['basic', 'gold']})
+        cdict = {
+            'fields': {
+                'plan': {
+                    'type': 'string',
+                    'allowed_values': ['basic', self.EVIL],
+                    'rex': [self.EVIL],
+                },
+            }
+        }
+        self.assertEscaped(self.detect_html(df, cdict))
+
+
+class TestOddFieldNames(ReferenceTestCase):
+    """Field names that are not valid Python identifiers.
+
+    See https://github.com/tdda/tdda/issues/54
+    """
+
+    NAMES = ['<img src=x onerror=alert(1)>', 'has space', 'a-b', 'x.y']
+
+    def testDetectReportsFieldWithFailures(self):
+        for name in self.NAMES:
+            df = pd.DataFrame({'ok': [1, 2, 3], name: [1, 2, 99]})
+            cdict = {
+                'fields': {
+                    'ok': {'type': 'int', 'min': 0, 'max': 10},
+                    name: {'type': 'int', 'min': 0, 'max': 10},
+                }
+            }
+            tmp_dir = tempfile.mkdtemp()
+            try:
+                result = detect(
+                    df,
+                    cdict,
+                    outpath=os.path.join(tmp_dir, 'out.csv'),
+                    report_formats=['html', 'md', 'txt'],
+                    verbose=False,
+                )
+                self.assertEqual(result.fields[name].failures, 1)
+            finally:
+                shutil.rmtree(tmp_dir, ignore_errors=True)
+
+    def testGetFailureValuesWithoutIndicators(self):
+        # Fallback path, used when no indicators/source are retained.
+        for name in self.NAMES:
+            ver = object.__new__(DFVerification)
+            ver.detect_passes = False
+            ver.bad_val = True
+            df = pd.DataFrame({'id': [1, 2, 3], name: [1, 2, 99]})
+            ind = ver.indicator_field_name(name, 'max')
+            df[ind] = [False, False, True]
+            ver.detection = SimpleNamespace(
+                indicators=None, source=None, obj=df
+            )
+            vals = list(ver.get_failure_values(name, 'max', ['id']))
+            self.assertEqual(vals, [(3, 99)])
+
+    def testFindSafeNullRepOddColumnNames(self):
+        for name in self.NAMES:
+            df = pd.DataFrame({name: ['a', 'b', None], 'n': [1, 2, 3]})
+            self.assertEqual(find_safe_null_rep(df), '')
+            df[name + '2'] = ['', '', 'x']
+            self.assertEqual(find_safe_null_rep(df), 'NULL')
+
 
 class TestDiscoverReports(ReferenceTestCase):
     norm_paths = True

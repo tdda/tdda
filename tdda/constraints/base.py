@@ -43,7 +43,7 @@ from tdda.utils import (
     plural,
 )
 from tdda.version import writable_version
-from tdda.xmlgen import XML
+from tdda.xmlgen import XML, xml_entitize
 
 from rich import print as rprint
 
@@ -1473,13 +1473,13 @@ class Verification(object):
                     f'{n_failing_constraints}',
                 ]
                 htmlrow = [
-                    field,
+                    xml_entitize(field),
                     rednz(n_failing_values),
                     rednz(n_failing_constraints),
                 ]
             else:
                 row = [field, '0', '0']
-                htmlrow = [field, '0', '0']
+                htmlrow = [xml_entitize(field), '0', '0']
             for k in kinds:
                 kind = k
                 c = fc.get(kind, None)
