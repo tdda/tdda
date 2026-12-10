@@ -655,6 +655,65 @@ def coloured_tick_cross(ok):
     return xml_element('span', mark, attributes={'class': colour})
 
 
+def md_code(s):
+    """Format a string as a Markdown code span that cannot be broken out of.
+
+    The delimiter is a run of backticks longer than any run in the
+    string. Newlines are replaced with spaces, except where the next line
+    is indented (which is how multi-line values are laid out), so that
+    nothing after a newline can start a new block.
+
+    Args:
+        s (str): The text to show literally.
+
+    Returns:
+        str: The code span, including delimiters.
+    """
+    s = re.sub(r'\r?\n(?! {4})', ' ', str(s)).replace('\r', ' ')
+    longest = max((len(r) for r in re.findall('`+', s)), default=0)
+    fence = '`' * (longest + 1)
+    # CommonMark strips one space from each side, so pad where needed
+    pad = ''
+    if s.startswith('`') or s.endswith('`') or (
+        s.startswith(' ') and s.endswith(' ') and s.strip()
+    ):
+        pad = ' '
+    return f'{fence}{pad}{s}{pad}{fence}'
+
+
+def md_text(s):
+    """Escape a string for use as plain text in Markdown (e.g. headings).
+
+    Only characters that can change the rendering are escaped, so
+    ordinary names (such as ``user_id``) are unchanged. Newlines are
+    replaced with spaces.
+
+    Args:
+        s (str): The text to show literally.
+
+    Returns:
+        str: The escaped text.
+    """
+    s = re.sub(r'[\r\n]+', ' ', str(s))
+    s = re.sub(r'[\\`*<\[\]]', r'\\\g<0>', s)
+    s = re.sub(r'&(?=#?\w+;)', r'\\&', s)  # would form an entity
+    # Underscores only matter at the edge of a word
+    return re.sub(r'(?<![A-Za-z0-9])_|_(?![A-Za-z0-9])', r'\\_', s)
+
+
+def md_cell(s):
+    """Escape a string for use in a cell of a Markdown table.
+
+    Args:
+        s (str): The cell text (may be multi-line).
+
+    Returns:
+        str: The text with pipes, markup and entities neutralized.
+    """
+    s = re.sub(r'&(?=#?\w+;)', '&amp;', str(s))
+    return s.replace('<', '&lt;').replace('|', '\\|')
+
+
 def richprint(*args, **kw):
     stdout_console.print(*args, **kw)
 

@@ -4,6 +4,16 @@
 
 ## This Version
 
+* **3.3.04**
+
+ - Fixed HTML detection reports so that field names are escaped in the
+   summary table (#52).
+ - Fixed a crash in detection with Pandas DataFrames when a failing
+   field's name is not a valid Python identifier (e.g. contains spaces
+   or punctuation) (#54).
+ - Markdown reports now escape field names and values, and table cells
+   containing `|` no longer break the table (#53).
+
 * **3.3.03**
 
  - Fix polars detect implementation to match pandas and the documentation,

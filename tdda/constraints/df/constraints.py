@@ -775,7 +775,7 @@ class DFVerification(Verification):
             if is_polars_df(df_obj):
                 df = df_obj.filter(pl.col(indicator_field) == self.bad_val)
             else:
-                df = df_obj.query(f'{indicator_field} == {self.bad_val}')
+                df = df_obj[df_obj[indicator_field] == self.bad_val]
         if max_vals and df.shape[0] > max_vals:
             df = df.head(max_vals)
         return zip(
@@ -831,12 +831,10 @@ class DFVerification(Verification):
                 )
             ).shape[0]
         else:
-            nf = df.query(
-                ' | '.join(
-                    f'{indicator} == {self.bad_val}'
-                    for indicator in indicators
-                )
-            ).shape[0]
+            failing = df[indicators[0]] == self.bad_val
+            for indicator in indicators[1:]:
+                failing = failing | (df[indicator] == self.bad_val)
+            nf = int(failing.sum())
         return PassFailCount(field, self.detection.n_source_records - nf, nf)
 
 

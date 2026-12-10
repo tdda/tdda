@@ -146,6 +146,6 @@ def find_safe_null_rep(df, preferred=None, non_ascii=False):
 
 def is_safe_null_rep(sdf, c):
     for s in sdf:
-        if len(sdf.query(f'{s} == "{c}"')):
+        if (sdf[s] == c).any():
             return False
     return True
