@@ -225,6 +225,71 @@ An outer join will be done on those fields before the comparison is run.
 The field or fields specified must be a primary key for both datasets,
 i.e. there must be no duplicates across the keys used.
 
+The uniqueness check is made on the loaded DataFrames, not the original
+text in the files. For example, a CSV containing distinct identifiers
+`0007` and `7` can have a duplicate key if both identifiers are inferred
+to be integers.
+
+To reproduce this, take `csv-permit-status.csv` and
+`csv-permit-duplicate-id.csv` from this
+[four-row keyed CSV example](https://spreadsheettoapp.ai/guides/csv-to-keyed-json).
+The first file has four distinct textual identifiers; the second has a
+repeated `0007`. Make a reordered copy of the first file using a CSV
+reader (rather than reversing lines, because a quoted field spans lines):
+
+```python
+import csv
+
+with open('csv-permit-status.csv', newline='', encoding='utf-8') as f:
+    reader = csv.DictReader(f)
+    rows = list(reader)
+    fields = reader.fieldnames
+
+with open('reordered.csv', 'w', newline='', encoding='utf-8') as f:
+    writer = csv.DictWriter(f, fieldnames=fields)
+    writer.writeheader()
+    writer.writerows(reversed(rows))
+```
+
+Compare them using Pandas without metadata:
+
+    tdda diff -N --pandas --no-md csv-permit-status.csv reordered.csv --key permit_id --mono
+
+This exits with code 1 and reports:
+
+    permit_id is not a primary key for the left DataFrame.
+
+To preserve the identifiers as strings, save the following metadata as
+`permits.serial`:
+
+```json
+{
+  "format": "http://tdda.info/ns/tdda.serial",
+  "tdda.serial": {
+    "fields": [
+      {"name": "permit_id", "fieldtype": "string"},
+      {"name": "status", "fieldtype": "string"},
+      {"name": "site", "fieldtype": "string"},
+      {"name": "note", "fieldtype": "string"}
+    ]
+  }
+}
+```
+
+Use the colon syntax to apply the metadata explicitly to both inputs:
+
+    tdda diff -N --pandas csv-permit-status.csv:permits.serial reordered.csv:permits.serial --key permit_id --mono
+
+This produces no output and exits with code 0: the rows match by
+their textual identifiers despite the different row order. A genuine
+duplicate should still be rejected:
+
+    tdda diff -N --pandas csv-permit-status.csv:permits.serial csv-permit-duplicate-id.csv:permits.serial --key permit_id --mono
+
+This exits with code 1 and reports that `permit_id` is not a primary key
+for the right DataFrame. The metadata preserves identifiers; it does not
+make genuinely repeated keys unique.
+
 Similarly, the structure is considered important, and if the left
 and right-hand datasets have different column order, this will be
 reported and the diff will stop.
