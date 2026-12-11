@@ -225,6 +225,45 @@ An outer join will be done on those fields before the comparison is run.
 The field or fields specified must be a primary key for both datasets,
 i.e. there must be no duplicates across the keys used.
 
+Uniqueness is checked on the *typed* values, after the files have been
+read, not on the text in the files. For example, the identifiers `007`
+and `7` are different text, but if the field is read as an integer
+they are both `7`, so they are duplicate keys. [TDDA Serial](serialformat.md)
+lets you control how a file is read: declaring the field as a string
+keeps `007` and `7` distinct. (If it is declared as `int`, `real` or
+`number`, they are equal, as for any numbers.)
+
+The files `agents-old.csv` and `agents-new.csv`, which come with
+`tdda examples serial`, have identifiers `007`, `7`, `008` and `009`, and
+differ only in the status of agent `007`. Read without metadata,
+the identifiers are integers:
+
+    tdda diff agents-old.csv agents-new.csv --key id
+    id is not a primary key for the left DataFrame.
+
+The example file `agents.serial` declares the fields as strings:
+
+```json
+{
+  "format": "http://tdda.info/ns/tdda.serial",
+  "tdda.serial": {
+    "fields": [
+      {"name": "id", "fieldtype": "string"},
+      {"name": "name", "fieldtype": "string"},
+      {"name": "status", "fieldtype": "string"}
+    ]
+  }
+}
+```
+
+Using it for both files, with the colon syntax
+(see [tdda.serial colon format](#tdda-serial-colon-format)),
+
+    tdda diff agents-old.csv:agents.serial agents-new.csv:agents.serial --key id
+
+the identifiers stay distinct, and `tdda diff` reports the one real
+difference: the status of agent `007`.
+
 Similarly, the structure is considered important, and if the left
 and right-hand datasets have different column order, this will be
 reported and the diff will stop.

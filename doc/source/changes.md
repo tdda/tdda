@@ -4,6 +4,15 @@
 
 ## This Version
 
+* **3.3.05**
+
+ - Documented that the uniqueness required of `--key` fields in `tdda diff`
+   applies to the typed values after reading, not the text in the file
+   (so `007` and `7` can be duplicates), and how TDDA Serial metadata
+   avoids this. Added an example, `agents`, to `tdda examples serial`
+   (#56). Thanks to [laotoutou](https://github.com/laotoutou) for
+   suggesting this.
+
 * **3.3.04**
 
  - Fixed HTML detection reports so that field names are escaped in the

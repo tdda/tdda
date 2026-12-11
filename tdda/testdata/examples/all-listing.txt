@@ -124,6 +124,9 @@ serial_examples/a1k.tsv.serial
 serial_examples/a999.csv
 serial_examples/a999.csv.serial
 serial_examples/accounts.tdda
+serial_examples/agents-new.csv
+serial_examples/agents-old.csv
+serial_examples/agents.serial
 serial_examples/b1k-crazy.tsv
 serial_examples/b1k-crazy.tsv.serial
 serial_examples/b1k-names-latin1.csv

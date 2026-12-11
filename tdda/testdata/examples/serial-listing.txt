@@ -28,6 +28,9 @@ a1k.tsv.serial
 a999.csv
 a999.csv.serial
 accounts.tdda
+agents-new.csv
+agents-old.csv
+agents.serial
 b1k-crazy.tsv
 b1k-crazy.tsv.serial
 b1k-names-latin1.csv
