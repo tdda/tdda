@@ -4,6 +4,10 @@
 
 ## This Version
 
+* **3.3.06**
+
+ - Fixed tests from 3.3.05 that didn't work on Windows.
+
 * **3.3.05**
 
  - Documented that the uniqueness required of `--key` fields in `tdda diff`
