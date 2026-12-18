@@ -1,0 +1,15 @@
+Difference summary: 
+DataFrames have same structure, but different values.
+Total number of different values: 1 of 16 (6.25%).
+Total number of rows with differences: 1
+Total number of columns with differences: 1:
+           1: status
+
+[1mValue Differences (all rows with differences)[0m
+┏━━━━━┳━━━━━━━━┳━━━━━━━━━┓
+┃[1m [0m[1m id[0m[1m [0m┃[1m [0m[1mstatus[0m[1m [0m┃[1m [0m[1m status[0m[1m [0m┃
+┃[1m [0m[1m   [0m[1m [0m┃[1m [0m[1mstring[0m[1m [0m┃[1m [0m[1m string[0m[1m [0m┃
+┃[1m [0m[1m   [0m[1m [0m┃[1m [0m[1m     <[0m[1m [0m┃[1m [0m[1m      >[0m[1m [0m┃
+┡━━━━━╇━━━━━━━━╇━━━━━━━━━┩
+│ 007 │ [31mactive[0m │ [32mretired[0m │
+└─────┴────────┴─────────┘

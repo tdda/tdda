@@ -118,56 +118,6 @@ class TestExamplesSerial(ReferenceTestCase):
         self.__class__.passed = True
 
 
-class TestExamplesSerialDiffKeys(ReferenceTestCase):
-    """The agents example: key uniqueness is on typed values.
-
-    Ids 007 and 7 are distinct text but both load as the integer 7,
-    so they are duplicate keys unless serial metadata says they are
-    strings. See https://github.com/tdda/tdda/issues/56
-    """
-
-    @classmethod
-    def setUpClass(cls):
-        cls.tmpdir = tempfile.mkdtemp()
-        main_with_argv(
-            ['tdda', 'examples', 'serial', cls.tmpdir], verbose=False
-        )
-        outdir = os.path.join(cls.tmpdir, 'serial_examples')
-        cls.old = os.path.join(outdir, 'agents-old.csv')
-        cls.new = os.path.join(outdir, 'agents-new.csv')
-        cls.serial = os.path.join(outdir, 'agents.serial')
-
-    @classmethod
-    def tearDownClass(cls):
-        shutil.rmtree(cls.tmpdir, ignore_errors=True)
-
-    def diff(self, left, right):
-        """Run tdda diff in-process; return (exit code, stdout + stderr)."""
-        argv = ['tdda', 'diff', '-N', '--pandas', '--mono']
-        argv += [left, right, '--key', 'id']
-        code = 0
-        with capture_output() as out, capture_output(stream='stderr') as err:
-            try:
-                main_with_argv(argv, verbose=False)
-            except SystemExit as e:
-                code = e.code or 0
-        return code, str(out) + str(err)
-
-    def testUntypedKeysAreNotUnique(self):
-        code, out = self.diff(self.old, self.new)
-        self.assertEqual(code, 1)
-        self.assertIn('id is not a primary key for the left DataFrame', out)
-
-    def testStringMetadataKeepsKeysDistinct(self):
-        code, out = self.diff(
-            self.old + ':' + self.serial, self.new + ':' + self.serial
-        )
-        self.assertEqual(code, 1)  # there is one real difference
-        self.assertNotIn('not a primary key', out)
-        self.assertIn('Total number of different values: 1 of 16', out)
-        self.assertIn('retired', out)
-
-
 class TestExamplesConstraints(ReferenceTestCase):
     """Test that tdda examples constraints copies the right files."""
 

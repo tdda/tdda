@@ -769,14 +769,51 @@ def delistify(L):
     return L[0] if (is_sequence(L) and len(L) == 1) else L
 
 
-def tdda_path_info(inpath):
+def split_md_colons(inpath, windows=None):
+    """Split inpath on colons, except those after a Windows drive letter.
+
+    On Windows only, a drive colon is a single letter at the start of the
+    string, or just after a separating colon, followed by a colon and
+    then / or \\. Elsewhere, every colon separates.
+
+    Args:
+        inpath (str): Path, possibly of the form path:md_path or path:
+        windows (bool): Whether to recognise drive letters.
+                        None (default) means os.name == 'nt'.
+
+    Returns:
+        list: The parts, as str.split(':') would, but on Windows keeping
+              drive letters (e.g. D:\\x) intact.
+    """
+    if windows is None:
+        windows = os.name == 'nt'
+    if not windows:
+        return inpath.split(':')
+    parts = []
+    start = 0
+    for i, c in enumerate(inpath):
+        if c != ':':
+            continue
+        is_drive = (
+            i - start == 1
+            and inpath[start].isalpha()
+            and inpath[i + 1 : i + 2] in ('/', '\\')
+        )
+        if not is_drive:
+            parts.append(inpath[start:i])
+            start = i + 1
+    parts.append(inpath[start:])
+    return parts
+
+
+def tdda_path_info(inpath, windows=None):
     inpath = handle_tilde(inpath)
-    if ':' in inpath and not os.path.exists(inpath):
+    parts = split_md_colons(inpath, windows)
+    if len(parts) > 1 and not os.path.exists(inpath):
         if inpath.endswith(':'):
             path = inpath[:-1]
             stem, ext = os.path.splitext(path)
             return TDDAPathInfo(path, stem, ext, None, True, inpath)
-        parts = inpath.split(':')
         if len(parts) == 2:
             path, md_path = parts
             stem, ext = os.path.splitext(path)

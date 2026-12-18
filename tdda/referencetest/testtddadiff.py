@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 
 import pandas as pd
@@ -48,6 +49,16 @@ SVGDIR = os.path.join(DOCDIR, 'svg', 'diff')  # tdda/doc/svg/diff
 # rich changed table title centering between versions; ignore the title line
 RICH_TITLE_PAT = ['Value Differences (all rows with differences)']
 
+ANSI_RE = re.compile(r'\x1b\[[0-9;]*m')
+
+
+def strip_ansi_rich(s):
+    """normalise_rich_table, also removing ANSI colour codes."""
+    s = normalise_rich_table(s)
+    if isinstance(s, list):
+        return [ANSI_RE.sub('', line) for line in s]
+    return ANSI_RE.sub('', s)
+
 GENSVG = 'GENSVG' in os.environ  # Set env var GENSVG to regenerate SVG output
 if GENSVG:
     rprint(
@@ -73,30 +84,52 @@ class TestTDDADiff(ReferenceTestCase):
 
     # HELPERS
 
-    def assertRichStringCorrect(self, actual, expected, **kw):
-        self.assertStringCorrect(
-            actual, expected, preprocess=normalise_rich_table, **kw
-        )
+    def assertRichStringCorrect(
+        self, actual, expected, strip_ansi=False, **kw
+    ):
+        # Rich colours stderr only when it is a terminal, so stderr tests
+        # strip ANSI codes; stdout uses a forced-terminal console
+        pre = strip_ansi_rich if strip_ansi else normalise_rich_table
+        self.assertStringCorrect(actual, expected, preprocess=pre, **kw)
 
-    def diff(self, args, console=None):
-        """Helper for tdda diff tests"""
-        with capture_output() as c:
+    def diff(self, args, console=None, stderr=False):
+        """Helper for tdda diff tests.
+
+        With stderr=True, stderr is appended to the captured stdout.
+        """
+        with capture_output() as c, capture_output(stream='stderr') as e:
             try:
                 ddiff_helper(args, config=Config(testing=True), console=console)
                 exit_code = 0
-            except SystemExit as e:
-                exit_code = e.code
-            result = str(c)
+            except SystemExit as x:
+                exit_code = x.code
+            result = str(c) + (str(e) if stderr else '')
         return result, exit_code
 
-    def difftest(self, left, right, flags=None, flagpart=None, width=80):
+    def difftest(
+        self,
+        left,
+        right,
+        flags=None,
+        flagpart=None,
+        width=80,
+        md=None,
+        stderr=False,
+        exit_code=None,
+    ):
         L, R = inpath(left), inpath(right)
+        targs = [left, right]
+        if md:
+            # Absolute paths, so on Windows this tests drive letters
+            L, R = f'{L}:{inpath(md)}', f'{R}:{inpath(md)}'
+            targs = [f'{left}:{md}', f'{right}:{md}']
         if flagpart is None and flags is not None:
             flagpart = '_'.join(f.replace(' ', '_') for f in flags)
         elif flags is not None:
             assert isinstance(flags, list) or isinstance(flags, tuple)
         suffix = f'_{flagpart}' if flagpart else ''
-        filename = f'{left}_{right}{suffix}.txt'
+        mdpart = f'_{md}' if md else ''  # no colons: Windows filenames
+        filename = f'{left}_{right}{mdpart}{suffix}.txt'
         expected = refpath(filename)
         console = Console(
             highlight=False,
@@ -106,14 +139,18 @@ class TestTDDADiff(ReferenceTestCase):
             force_terminal=True,
         )
         args = [L, R] + (flags or [])
-        targs = [left, right] + (flags or [])
-        actual, exit_code = self.diff(args, console=console)
+        targs += flags or []
+        actual, code = self.diff(args, console=console, stderr=stderr)
+        if exit_code is not None:
+            self.assertEqual(code, exit_code)
         title = ' '.join(['tdda diff'] + targs)
         if GENSVG:
             console.save_svg(
                 svgpath(filename), title=title, theme=DIMMED_MONOKAI
             )
-        self.assertRichStringCorrect(actual, expected, ignore_lines=RICH_TITLE_PAT)
+        self.assertRichStringCorrect(
+            actual, expected, strip_ansi=stderr, ignore_lines=RICH_TITLE_PAT
+        )
         return actual
 
     # IDENTICAL FILES a vs a
@@ -245,6 +282,28 @@ class TestTDDADiff(ReferenceTestCase):
         """One extra row, with join key"""
         self.difftest(
             'f5-3d.tsv', 'a.tsv', ['--key', 'row', '--polars'], width=130
+        )
+
+    # KEYS ARE UNIQUE ON TYPED VALUES (#56): ids 007 and 7
+
+    def test_agents_key_not_unique(self):
+        """007 and 7 both read as integer 7: id is not a primary key"""
+        self.difftest(
+            'agents-old.csv',
+            'agents-new.csv',
+            ['--key', 'id'],
+            stderr=True,
+            exit_code=1,
+        )
+
+    def test_agents_key_serial(self):
+        """String ids from agents.serial: keys distinct; one difference"""
+        self.difftest(
+            'agents-old.csv',
+            'agents-new.csv',
+            ['--key', 'id'],
+            md='agents.serial',
+            exit_code=1,
         )
 
 

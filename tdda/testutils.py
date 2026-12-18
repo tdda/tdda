@@ -33,6 +33,7 @@ from tdda.utils import (
     tex_encode,
     handle_rfc9839_forbiddens,
     check_unicode_assignables,
+    tdda_path_info,
 )
 from unicodedata import normalize
 
@@ -152,6 +153,35 @@ class TestTDDAUtils(ReferenceTestCase):
     def test_handle_tilde_non_tilde_trings(self):
         self.assertEqual(handle_tilde('foo.csv'), 'foo.csv')
         self.assertEqual(handle_tilde('/foo.csv'), '/foo.csv')
+
+    def check_path_info(
+        self, inpath, path, md_path, find_md=False, windows=False
+    ):
+        pi = tdda_path_info(inpath, windows=windows)
+        self.assertEqual(
+            (pi.path, pi.md_path, pi.find_md), (path, md_path, find_md)
+        )
+
+    def test_tdda_path_info_posix(self):
+        self.check_path_info('a.csv', 'a.csv', None)
+        self.check_path_info('a.csv:', 'a.csv', None, True)
+        self.check_path_info('a.csv:b.serial', 'a.csv', 'b.serial')
+        self.check_path_info(
+            '/x/a.csv:/x/b.serial', '/x/a.csv', '/x/b.serial'
+        )
+        self.check_path_info('a:/x/b.serial', 'a', '/x/b.serial')
+
+    def test_tdda_path_info_windows_drives(self):
+        # On Windows, drive-letter colons are not the path:metadata
+        # separator (#56)
+        check = lambda *a: self.check_path_info(*a, windows=True)
+        check(r'D:\x\a.csv', r'D:\x\a.csv', None)
+        check(r'D:\x\a.csv:', r'D:\x\a.csv', None, True)
+        check(r'D:\x\a.csv:D:\x\b.serial', r'D:\x\a.csv', r'D:\x\b.serial')
+        check(r'D:\x\a.csv:b.serial', r'D:\x\a.csv', 'b.serial')
+        check(r'a.csv:D:\x\b.serial', 'a.csv', r'D:\x\b.serial')
+        check('D:/x/a.csv:D:/x/b.serial', 'D:/x/a.csv', 'D:/x/b.serial')
+        check('a.csv:b.serial', 'a.csv', 'b.serial')
 
 
     def testSQuote(self):
